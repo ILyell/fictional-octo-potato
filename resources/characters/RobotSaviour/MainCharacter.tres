@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="PartyMember" format=3 uid="uid://cw4buykofcf8v"]
+
+[ext_resource type="Script" uid="uid://b2tjeuihn5td6" path="res://entities/party_memeber/scripts/PartyMember.cs" id="1_44qxv"]
+[ext_resource type="PackedScene" uid="uid://btfdgi35524i0" path="res://entities/party_memeber/character.tscn" id="1_y2wax"]
+[ext_resource type="Resource" uid="uid://b3filu2hdfhbs" path="res://resources/characters/RobotSaviour/inventory/PlayerInventory.tres" id="1_yaoui"]
+[ext_resource type="Resource" uid="uid://byu0nqg60aca" path="res://resources/characters/RobotSaviour/inventory/equipment.tres" id="2_shd7x"]
+[ext_resource type="SpriteFrames" uid="uid://chxl6l2ro0a04" path="res://resources/characters/RobotSaviour/assets/spriteframes/characterSprites.tres" id="4_2euf2"]
+[ext_resource type="Shader" uid="uid://bkcu5ev226ivh" path="res://entities/assets/character.gdshader" id="5_626dg"]
+[ext_resource type="Texture2D" uid="uid://bixr61jmlbljo" path="res://resources/characters/RobotSaviour/assets/art/robot-idle-cut.png" id="5_b3rys"]
+[ext_resource type="Resource" uid="uid://cpky6plr7w3cr" path="res://resources/characters/RobotSaviour/inventory/stats.tres" id="7_xqb83"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jhiht"]
+atlas = ExtResource("5_b3rys")
+region = Rect2(16, 1, 12, 12)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_355fn"]
+shader = ExtResource("5_626dg")
+shader_parameter/outline_color = Color(1, 1, 0.2, 1)
+shader_parameter/thickness = 1.0
+shader_parameter/enabled = true
+
+[resource]
+script = ExtResource("1_44qxv")
+Name = "Main Character!"
+Speed = 100.0
+Portrait = SubResource("AtlasTexture_jhiht")
+MainSprites = ExtResource("4_2euf2")
+SelectShader = SubResource("ShaderMaterial_355fn")
+Equipment = ExtResource("2_shd7x")
+Stats = ExtResource("7_xqb83")
+Inventory = ExtResource("1_yaoui")
+CharacterScene = ExtResource("1_y2wax")
+metadata/_custom_type_script = "uid://b2tjeuihn5td6"

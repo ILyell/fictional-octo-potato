@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://btfdgi35524i0"]
+
+[ext_resource type="Script" uid="uid://cfy1njvk0p5ia" path="res://entities/party_memeber/scripts/Character.cs" id="1_toknx"]
+[ext_resource type="PackedScene" uid="uid://b88830m5wfoda" path="res://entities/control/inventory_component.tscn" id="2_6wpsb"]
+[ext_resource type="PackedScene" uid="uid://b1vtsiij7ooqk" path="res://entities/control/interacting_component.tscn" id="3_iudvs"]
+[ext_resource type="PackedScene" uid="uid://bt56dmrrvslcy" path="res://entities/control/selectable_component.tscn" id="4_uxppg"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4r5pv"]
+size = Vector2(10, 14)
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_mdl7e"]
+closed = false
+polygon = PackedVector2Array(-3, 8, 4, 8)
+
+[node name="Character" type="CharacterBody2D" unique_id=522493610]
+collision_layer = 2
+script = ExtResource("1_toknx")
+
+[node name="MainCollision" type="CollisionShape2D" parent="." unique_id=2048207350]
+position = Vector2(0, 2)
+shape = SubResource("RectangleShape2D_4r5pv")
+
+[node name="CharacterSprite" type="AnimatedSprite2D" parent="." unique_id=1807412883]
+
+[node name="InventoryComponent" parent="." unique_id=406989677 instance=ExtResource("2_6wpsb")]
+
+[node name="InteractingComponent" parent="." unique_id=2084730116 node_paths=PackedStringArray("Character") instance=ExtResource("3_iudvs")]
+Character = NodePath("..")
+
+[node name="StatController" type="Node" parent="." unique_id=1365074749]
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="." unique_id=869334866]
+occluder = SubResource("OccluderPolygon2D_mdl7e")
+
+[node name="Selectable" parent="." unique_id=1482423211 node_paths=PackedStringArray("HighlightTarget") instance=ExtResource("4_uxppg")]
+HighlightTarget = NodePath("../CharacterSprite")

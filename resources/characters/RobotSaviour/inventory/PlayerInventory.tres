@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Inventory" format=3 uid="uid://b3filu2hdfhbs"]
+
+[ext_resource type="Script" uid="uid://c12egp4hqm3fn" path="res://entities/control/scripts/Inventory.cs" id="1_c84ex"]
+[ext_resource type="Script" uid="uid://jr4cu63l45hc" path="res://entities/items/scripts/ItemData.cs" id="2_itemdata"]
+
+[resource]
+script = ExtResource("1_c84ex")
+Items = Array[ExtResource("2_itemdata")]([null, null, null, null, null, null, null, null, null, null, null, null])
+metadata/_custom_type_script = "uid://c12egp4hqm3fn"

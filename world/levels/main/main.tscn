@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://l2q50fdrtckg"]
+
+[ext_resource type="PackedScene" uid="uid://bjap1fmplu608" path="res://control/party_controller.tscn" id="1_0ddd3"]
+[ext_resource type="Script" uid="uid://b2tjeuihn5td6" path="res://entities/party_memeber/scripts/PartyMember.cs" id="2_tssog"]
+[ext_resource type="Resource" uid="uid://cw4buykofcf8v" path="res://resources/characters/RobotSaviour/MainCharacter.tres" id="3_otgj0"]
+[ext_resource type="Resource" uid="uid://dtili2s0kiwh0" path="res://resources/characters/SecondRobot/second-robot.tres" id="4_i2tjk"]
+[ext_resource type="Script" uid="uid://ckju0q7cp5lkf" path="res://player/resources/Party.cs" id="5_0hprm"]
+[ext_resource type="PackedScene" uid="uid://dte2pwmcnri5x" path="res://player/player.tscn" id="6_pgmx0"]
+[ext_resource type="PackedScene" uid="uid://c25ep5lxlxbe2" path="res://player/camera_rig.tscn" id="7_cqy64"]
+[ext_resource type="PackedScene" uid="uid://mrjk3tpgyllh" path="res://ui/pause_menu.tscn" id="8_v4x0c"]
+[ext_resource type="PackedScene" uid="uid://bbeof4b3j3w2q" path="res://world/grid/grid_level.tscn" id="9_r7a1e"]
+[ext_resource type="PackedScene" uid="uid://dx6s12nmvc8em" path="res://control/world_item_spawner.tscn" id="10_jj3yj"]
+[ext_resource type="PackedScene" uid="uid://b0v4bmiexjy0j" path="res://world/levels/tutorial/tutorial_level.tscn" id="11_6pvoo"]
+[ext_resource type="PackedScene" uid="uid://cvijt0ystpry8" path="res://entities/items/item.tscn" id="12_6eyrp"]
+[ext_resource type="Resource" uid="uid://dil2fxrlmmmxj" path="res://resources/items/wrench.tres" id="13_yhywr"]
+[ext_resource type="PackedScene" uid="uid://ba0b0w3f8jo0d" path="res://control/selection_controller.tscn" id="14_r2yg6"]
+[ext_resource type="PackedScene" uid="uid://cj2sbuoggduvq" path="res://ui/inventory/inventory_ui.tscn" id="15_3ujab"]
+
+[sub_resource type="Resource" id="Resource_s07ge"]
+script = ExtResource("5_0hprm")
+PartyMembers = Array[ExtResource("2_tssog")]([ExtResource("3_otgj0"), ExtResource("4_i2tjk"), null, null])
+metadata/_custom_type_script = "uid://ckju0q7cp5lkf"
+
+[node name="world" type="Node" unique_id=837520987 groups=["world"]]
+
+[node name="PartyController" parent="." unique_id=379396206 node_paths=PackedStringArray("Player") instance=ExtResource("1_0ddd3")]
+Player = NodePath("../Player")
+PartyData = SubResource("Resource_s07ge")
+
+[node name="Player" parent="." unique_id=247285055 node_paths=PackedStringArray("PartyController") instance=ExtResource("6_pgmx0")]
+PartyController = NodePath("../PartyController")
+
+[node name="CameraRig" parent="." unique_id=365763084 instance=ExtResource("7_cqy64")]
+position = Vector2(183, 90)
+
+[node name="PauseMenu" parent="." unique_id=1289059473 instance=ExtResource("8_v4x0c")]
+
+[node name="GridLevel" parent="." unique_id=826859440 instance=ExtResource("9_r7a1e")]
+z_index = 1
+
+[node name="WorldItemSpawner" parent="." unique_id=1978971055 node_paths=PackedStringArray("WorldItemContainer") groups=["world_item_spawner"] instance=ExtResource("10_jj3yj")]
+WorldItemContainer = NodePath("../WorldItemContainer")
+
+[node name="tutorialLevel" parent="." unique_id=141054617 instance=ExtResource("11_6pvoo")]
+
+[node name="WorldItemContainer" type="Node" parent="." unique_id=87539355]
+
+[node name="Wrench" parent="WorldItemContainer" unique_id=982149949 instance=ExtResource("12_6eyrp")]
+position = Vector2(295, 95)
+Data = ExtResource("13_yhywr")
+
+[node name="SelectionManager" parent="." unique_id=59000759 instance=ExtResource("14_r2yg6")]
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1172698575]
+
+[node name="InventoryUi" parent="CanvasLayer" unique_id=208627799 instance=ExtResource("15_3ujab")]
+offset_left = 381.0
+offset_top = 273.0
+offset_right = 421.0
+offset_bottom = 313.0

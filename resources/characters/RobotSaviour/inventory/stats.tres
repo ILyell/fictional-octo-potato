@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Stats" format=3 uid="uid://cpky6plr7w3cr"]
+
+[ext_resource type="Script" uid="uid://88icc3llufj1" path="res://entities/party_memeber/scripts/Stats.cs" id="1_vbdil"]
+
+[resource]
+script = ExtResource("1_vbdil")
+HealthMax = 10
+CurrentHealth = 10
+metadata/_custom_type_script = "uid://88icc3llufj1"

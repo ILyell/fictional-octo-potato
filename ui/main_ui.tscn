@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://cj23dbfdfkjde"]
+
+[ext_resource type="Script" uid="uid://dsmf3nplnukff" path="res://ui/scripts/MainUi.cs" id="1_j8sio"]
+[ext_resource type="PackedScene" uid="uid://cj2sbuoggduvq" path="res://ui/inventory/inventory_ui.tscn" id="2_0se1d"]
+
+[node name="MainUI" type="Control" unique_id=1748522210]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_j8sio")
+
+[node name="InventoryUi" parent="." unique_id=208627799 instance=ExtResource("2_0se1d")]
+layout_mode = 0
+offset_left = 444.0
+offset_top = 296.0
+offset_right = 484.0
+offset_bottom = 336.0

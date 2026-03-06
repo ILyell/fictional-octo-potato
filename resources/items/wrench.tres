@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dil2fxrlmmmxj"]
+
+[ext_resource type="Texture2D" uid="uid://dedn242oyq8sd" path="res://resources/items/wrench/assets/wrench.png" id="1_5cj0j"]
+[ext_resource type="Script" uid="uid://jr4cu63l45hc" path="res://entities/items/scripts/ItemData.cs" id="2_nif3s"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g5xbn"]
+atlas = ExtResource("1_5cj0j")
+region = Rect2(0, 0, 12, 12)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_mqfa2"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g5xbn")
+}],
+"loop": true,
+"name": &"default",
+"speed": 5.0
+}]
+
+[resource]
+script = ExtResource("2_nif3s")
+Name = "Wrench"
+Health = 3
+Description = "A simple wrench."
+Weight = 2
+InvDisplay = ExtResource("1_5cj0j")
+WorldAnimation = SubResource("SpriteFrames_mqfa2")
+metadata/_custom_type_script = "uid://jr4cu63l45hc"

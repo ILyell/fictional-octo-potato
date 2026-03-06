@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="PartyMember" format=3 uid="uid://dtili2s0kiwh0"]
+
+[ext_resource type="PackedScene" uid="uid://btfdgi35524i0" path="res://entities/party_memeber/character.tscn" id="1_d6slr"]
+[ext_resource type="Resource" uid="uid://iwav6a3l5yf6" path="res://resources/characters/SecondRobot/inventory/second_equip.tres" id="2_8hbqg"]
+[ext_resource type="Resource" uid="uid://cvr5mc1pihi0w" path="res://resources/characters/SecondRobot/inventory/second-robot-inventory.tres" id="3_8hbqg"]
+[ext_resource type="SpriteFrames" uid="uid://bkycwdu6o2owl" path="res://resources/characters/SecondRobot/assets/SpriteFrames/second_robot_main.tres" id="4_eqn15"]
+[ext_resource type="Shader" uid="uid://bkcu5ev226ivh" path="res://entities/assets/character.gdshader" id="5_5k0c8"]
+[ext_resource type="Texture2D" uid="uid://cmcvpgf8m2fa5" path="res://resources/characters/SecondRobot/assets/robot-idle-cut-second-robot.png" id="5_awlxn"]
+[ext_resource type="Script" uid="uid://b2tjeuihn5td6" path="res://entities/party_memeber/scripts/PartyMember.cs" id="6_awlxn"]
+[ext_resource type="Resource" uid="uid://bntfttev6fisr" path="res://resources/characters/SecondRobot/inventory/second_stats.tres" id="7_eqn15"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l3hhu"]
+atlas = ExtResource("5_awlxn")
+region = Rect2(16, 1, 12, 12)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_q7swu"]
+shader = ExtResource("5_5k0c8")
+shader_parameter/outline_color = Color(1, 1, 0.2, 1)
+shader_parameter/thickness = 1.0
+shader_parameter/enabled = true
+
+[resource]
+script = ExtResource("6_awlxn")
+Name = "Second Robot"
+Portrait = SubResource("AtlasTexture_l3hhu")
+MainSprites = ExtResource("4_eqn15")
+SelectShader = SubResource("ShaderMaterial_q7swu")
+Equipment = ExtResource("2_8hbqg")
+Stats = ExtResource("7_eqn15")
+Inventory = ExtResource("3_8hbqg")
+CharacterScene = ExtResource("1_d6slr")
+metadata/_custom_type_script = "uid://b2tjeuihn5td6"

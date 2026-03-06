@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://dmurj7jpofjgj"]
+
+[ext_resource type="Script" uid="uid://xmo1djihuwnt" path="res://ui/scripts/LoadingScreen.cs" id="1_jqyhx"]
+
+[node name="LoadingScreen" type="Control" unique_id=852704870 node_paths=PackedStringArray("ProgressBar", "PercentLabel", "TitleLable")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_jqyhx")
+ProgressBar = NodePath("Panel/VBoxContainer/ProgressBar")
+PercentLabel = NodePath("Panel/VBoxContainer/PercentLabel")
+TitleLable = NodePath("Panel/VBoxContainer/TitleLabel")
+
+[node name="Panel" type="Panel" parent="." unique_id=1582724218]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -90.0
+offset_right = 250.0
+offset_bottom = 90.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel" unique_id=1177763903]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TitleLabel" type="Label" parent="Panel/VBoxContainer" unique_id=548356456]
+layout_mode = 2
+text = "Loading..."
+
+[node name="ProgressBar" type="ProgressBar" parent="Panel/VBoxContainer" unique_id=1297802479]
+layout_mode = 2
+
+[node name="PercentLabel" type="Label" parent="Panel/VBoxContainer" unique_id=91561024]
+layout_mode = 2
+text = "0%"

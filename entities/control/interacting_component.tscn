@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://b1vtsiij7ooqk"]
+
+[ext_resource type="Script" uid="uid://1ag1qtb5yoc1" path="res://entities/control/scripts/InteractingComponent.cs" id="1_ucwkw"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_o00te"]
+radius = 14.142136
+
+[sub_resource type="LabelSettings" id="LabelSettings_ucwkw"]
+font_size = 12
+outline_size = 2
+outline_color = Color(0, 0, 0, 1)
+
+[node name="InteractingComponent" type="Node2D" unique_id=2084730116 node_paths=PackedStringArray("area", "interactLabel")]
+script = ExtResource("1_ucwkw")
+area = NodePath("InteractRange")
+interactLabel = NodePath("InteractLabel")
+
+[node name="InteractRange" type="Area2D" parent="." unique_id=731456709]
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractRange" unique_id=1730059549]
+shape = SubResource("CircleShape2D_o00te")
+
+[node name="InteractLabel" type="Label" parent="." unique_id=1545320990]
+z_index = 10
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -47.0
+offset_top = -52.0
+offset_right = 48.0
+offset_bottom = -29.0
+grow_horizontal = 2
+grow_vertical = 2
+label_settings = SubResource("LabelSettings_ucwkw")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[connection signal="area_shape_entered" from="InteractRange" to="." method="_on_interact_range_area_shape_entered"]
+[connection signal="area_shape_exited" from="InteractRange" to="." method="_on_interact_range_area_shape_exited"]

@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://bj3ncq02whq4w"]
+
+[ext_resource type="Script" uid="uid://b5y1lyq3heugg" path="res://entities/objects/doors/scripts/InteractableDoor.cs" id="1_er72s"]
+[ext_resource type="Texture2D" uid="uid://w3dlv8et0miq" path="res://world/levels/tiles/art/WallSet.png" id="1_jyjt8"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_p0cmr"]
+size = Vector2(16, 16)
+
+[node name="InteractableDoor" type="StaticBody2D" unique_id=886189003 node_paths=PackedStringArray("Sprite", "Collision")]
+collision_mask = 2
+script = ExtResource("1_er72s")
+Sprite = NodePath("DoorClosed")
+Collision = NodePath("CollisionShape2D")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=885057638]
+shape = SubResource("RectangleShape2D_p0cmr")
+
+[node name="DoorClosed" type="Sprite2D" parent="." unique_id=1377576288]
+texture = ExtResource("1_jyjt8")
+region_enabled = true
+region_rect = Rect2(0, 0, 16.063204, 16)
+
+[node name="DoorOpen" type="Sprite2D" parent="." unique_id=562153841]

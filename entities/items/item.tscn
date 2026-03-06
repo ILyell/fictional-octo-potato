@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://cvijt0ystpry8"]
+
+[ext_resource type="Script" uid="uid://q42psfse2k3d" path="res://entities/items/scripts/Item.cs" id="1_h1ip2"]
+[ext_resource type="Shader" uid="uid://bkcu5ev226ivh" path="res://entities/assets/character.gdshader" id="2_l3fek"]
+[ext_resource type="PackedScene" uid="uid://p4xdldlnhwxp" path="res://entities/control/interactable.tscn" id="3_8mvbd"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xrskc"]
+shader = ExtResource("2_l3fek")
+shader_parameter/outline_color = Color(1, 1, 0.2, 1)
+shader_parameter/thickness = 1.0
+shader_parameter/enabled = true
+
+[node name="Item" type="Node2D" unique_id=982149949 node_paths=PackedStringArray("Interactable", "WorldAnimation", "HoverArea", "InteractArea")]
+script = ExtResource("1_h1ip2")
+Interactable = NodePath("Interactable")
+WorldAnimation = NodePath("AnimatedSprite2D")
+HoverArea = NodePath("Interactable")
+InteractArea = NodePath("Interactable/CollisionShape2D")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=122939823]
+material = SubResource("ShaderMaterial_xrskc")
+
+[node name="Interactable" parent="." unique_id=135030308 instance=ExtResource("3_8mvbd")]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactable" unique_id=874526228]

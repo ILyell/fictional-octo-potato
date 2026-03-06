@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bjap1fmplu608"]
+
+[ext_resource type="Script" uid="uid://b14xbnp5k3u0e" path="res://control/scripts/PartyController.cs" id="1_q4oeb"]
+
+[node name="PartyController" type="Node" unique_id=379396206]
+script = ExtResource("1_q4oeb")

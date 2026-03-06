@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://dx6s12nmvc8em"]
+
+[ext_resource type="Script" uid="uid://ckuhp5piyrj08" path="res://control/scripts/WorldItemSpawner.cs" id="1_ltscb"]
+[ext_resource type="PackedScene" uid="uid://cvijt0ystpry8" path="res://entities/items/item.tscn" id="2_cj4el"]
+
+[node name="WorldItemSpawner" type="Node" unique_id=1978971055]
+script = ExtResource("1_ltscb")
+ItemScene = ExtResource("2_cj4el")

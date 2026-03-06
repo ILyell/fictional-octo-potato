@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://ba0b0w3f8jo0d"]
+
+[ext_resource type="Script" uid="uid://d28s5uerrfuns" path="res://control/scripts/SelectionController.cs" id="1_mmypy"]
+
+[node name="SelectionController" type="Node" unique_id=59000759]
+script = ExtResource("1_mmypy")

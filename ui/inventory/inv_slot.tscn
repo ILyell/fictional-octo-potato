@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://dtb8jxchkejiv"]
+
+[ext_resource type="Script" uid="uid://c0m3f6smad8kv" path="res://ui/scripts/InvSlot.cs" id="1_yiowp"]
+[ext_resource type="Script" uid="uid://0qrnl7clcrf4" path="res://ui/inventory/scripts/InvSlotButton.cs" id="2_yiowp"]
+
+[node name="InvSlot" type="PanelContainer" unique_id=330822011 node_paths=PackedStringArray("Button", "ItemDisplay")]
+process_mode = 3
+custom_minimum_size = Vector2(38, 38)
+offset_right = 38.0
+offset_bottom = 38.0
+script = ExtResource("1_yiowp")
+Button = NodePath("TextureButton")
+ItemDisplay = NodePath("CenterContainer/ItemDisplay")
+
+[node name="TextureButton" type="TextureButton" parent="." unique_id=1724120409]
+process_mode = 3
+layout_mode = 2
+mouse_filter = 1
+script = ExtResource("2_yiowp")
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=763307973]
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ItemDisplay" type="TextureRect" parent="CenterContainer" unique_id=1236599152]
+z_index = 2
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5

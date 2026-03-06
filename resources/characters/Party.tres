@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="Party" format=3 uid="uid://da6731tmk2r31"]
+
+[ext_resource type="Script" uid="uid://b2tjeuihn5td6" path="res://entities/party_memeber/scripts/PartyMember.cs" id="1_m427d"]
+[ext_resource type="Script" uid="uid://ckju0q7cp5lkf" path="res://player/resources/Party.cs" id="2_k154y"]
+
+[resource]
+script = ExtResource("2_k154y")
+metadata/_custom_type_script = "uid://ckju0q7cp5lkf"

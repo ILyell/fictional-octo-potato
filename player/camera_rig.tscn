@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://c25ep5lxlxbe2"]
+
+[ext_resource type="Script" uid="uid://mhtu2rmayth4" path="res://player/scripts/CameraRig.cs" id="1_txy7i"]
+
+[node name="CameraRig" type="Node2D" unique_id=365763084 node_paths=PackedStringArray("Cam")]
+script = ExtResource("1_txy7i")
+Cam = NodePath("Camera2D")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=310387581]

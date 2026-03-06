@@ -1,0 +1,7 @@
+[gd_resource type="AtlasTexture" format=3 uid="uid://brdl4gc8kb20n"]
+
+[ext_resource type="Texture2D" uid="uid://cld8us5hxorjk" path="res://ui/inventory/art/ui_big_pieces.png" id="1_m0rjy"]
+
+[resource]
+atlas = ExtResource("1_m0rjy")
+region = Rect2(392, 331, 38, 36)

@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://3fw3jnxxmlgf"]
+
+[ext_resource type="Texture2D" uid="uid://c7hyddm8bbq6y" path="res://ui/inventory/art/ui_big_pieces_extra.png" id="1_gsa3c"]
+[ext_resource type="Script" uid="uid://3vnkb8enmbx0" path="res://ui/inventory/scripts/HealthSegment.cs" id="2_etjrs"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tks8c"]
+atlas = ExtResource("1_gsa3c")
+region = Rect2(341, 40, 8, 14)
+
+[node name="HealthSegment" type="TextureRect" unique_id=1353866053]
+texture = SubResource("AtlasTexture_tks8c")
+stretch_mode = 2
+script = ExtResource("2_etjrs")
