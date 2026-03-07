@@ -7,6 +7,7 @@ public partial class PartyController : Node
 	[Export] public Vector2 snap = new Vector2(32, 32);
 	[Export] public Player Player;
     [Export] public Party PartyData;
+    private SelectionController _selectionController;
 	private readonly Array<Character> _activeCharacters = new();
 
     public Array<Character> GetActiveCharacters() => _activeCharacters;
@@ -30,7 +31,7 @@ public partial class PartyController : Node
 
             // If your Character node “uses” the PartyMember resource:
             character.Data = member; // or character.Init(member)
-
+            character.Clicked += OnCharacterClicked;
             AddChild(character);
             _activeCharacters.Add(character);
         }
@@ -39,11 +40,19 @@ public partial class PartyController : Node
     }
 	public override void _Ready()
 	{
+        _selectionController = GetNodeOrNull<SelectionController>("/root/world/SelectionController");
 		RebuildPartyNodes();
 	}	
+    private void OnCharacterClicked(Character character)
+    {
+        if (_selectionController == null) return;
+
+        bool additive = Input.IsKeyPressed(Key.Shift);
+        _selectionController.Select(character, additive);
+    }
 	public void MoveSelected(Vector2 worldPos)
 	{
-		var selection = GetNode<SelectionController>("/root/world/SelectionManager");
+		var selection = GetNode<SelectionController>("/root/world/SelectionController");
 
 		foreach (var node in selection.Selected)
 		{
@@ -81,4 +90,14 @@ public partial class PartyController : Node
 	public override void _Process(double delta)
 	{
 	}
+
+    public override void _ExitTree()
+    {
+        foreach (var ch in _activeCharacters)
+        {
+            if (ch == null) continue;
+            ch.Clicked -= OnCharacterClicked;
+        }
+    }
+
 }

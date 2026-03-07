@@ -44,4 +44,9 @@ public partial class Inventory : Resource
     {
         return Items[index];
     }
+
+    public void AddAtIndex(ItemData item,int index)
+    {
+        Items[index] = item;
+    }
 }

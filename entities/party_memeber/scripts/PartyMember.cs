@@ -5,7 +5,7 @@ public partial class PartyMember : Resource
 {
     [Export] public string Name;
     [Export] public float Speed;
-    [Export] public Texture Portrait;
+    [Export] public Texture2D Portrait;
     [Export] public SpriteFrames MainSprites;
     [Export] public ShaderMaterial SelectShader;
     [Export] public Equipment Equipment;

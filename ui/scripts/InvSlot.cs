@@ -10,11 +10,11 @@ public partial class InvSlot : PanelContainer
     [Export] public Texture2D SlotHovered;
 
     public int Index { get; set; }
-	public InventoryUi Ui { get; set; }
+	public IItemSlotHost SlotHost { get; set; }
 	public override void _Ready()
 	{	
 		Button.Index = Index;
-    	Button.Ui = Ui;
+    	Button.SlotHost = SlotHost;
 		Button.TextureNormal = SlotBackgroud;
 		Button.TextureHover  = SlotHovered;
 		ApplyButtonTextures();

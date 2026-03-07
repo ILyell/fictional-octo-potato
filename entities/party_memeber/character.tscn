@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://b88830m5wfoda" path="res://entities/control/inventory_component.tscn" id="2_6wpsb"]
 [ext_resource type="PackedScene" uid="uid://b1vtsiij7ooqk" path="res://entities/control/interacting_component.tscn" id="3_iudvs"]
 [ext_resource type="PackedScene" uid="uid://bt56dmrrvslcy" path="res://entities/control/selectable_component.tscn" id="4_uxppg"]
+[ext_resource type="PackedScene" uid="uid://o5r627o04d56" path="res://entities/control/equipment_component.tscn" id="5_toknx"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4r5pv"]
 size = Vector2(10, 14)
@@ -24,13 +25,12 @@ shape = SubResource("RectangleShape2D_4r5pv")
 
 [node name="InventoryComponent" parent="." unique_id=406989677 instance=ExtResource("2_6wpsb")]
 
-[node name="InteractingComponent" parent="." unique_id=2084730116 node_paths=PackedStringArray("Character") instance=ExtResource("3_iudvs")]
-Character = NodePath("..")
-
-[node name="StatController" type="Node" parent="." unique_id=1365074749]
+[node name="InteractingComponent" parent="." unique_id=2084730116 instance=ExtResource("3_iudvs")]
 
 [node name="LightOccluder2D" type="LightOccluder2D" parent="." unique_id=869334866]
 occluder = SubResource("OccluderPolygon2D_mdl7e")
 
 [node name="Selectable" parent="." unique_id=1482423211 node_paths=PackedStringArray("HighlightTarget") instance=ExtResource("4_uxppg")]
 HighlightTarget = NodePath("../CharacterSprite")
+
+[node name="EquipmentComponent" parent="." unique_id=495143409 instance=ExtResource("5_toknx")]

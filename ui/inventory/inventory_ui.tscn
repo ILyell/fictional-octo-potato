@@ -5,92 +5,15 @@
 [ext_resource type="Texture2D" uid="uid://cd5tm32xhkapu" path="res://ui/inventory/art/inv_panels.png" id="3_sqqdy"]
 [ext_resource type="Texture2D" uid="uid://s0jsjskfo6xw" path="res://ui/inventory/art/inventory_bg_big.png" id="4_4bgsk"]
 [ext_resource type="Texture2D" uid="uid://drfth2xt0fexh" path="res://ui/inventory/art/inv_panels_highlight.png" id="4_mj2rs"]
-[ext_resource type="Texture2D" uid="uid://cj2c7uxp55txd" path="res://ui/inventory/art/inv_gear.png" id="8_mj2rs"]
 [ext_resource type="Texture2D" uid="uid://c7hyddm8bbq6y" path="res://ui/inventory/art/ui_big_pieces_extra.png" id="8_xrr3d"]
 [ext_resource type="Script" uid="uid://d1271yep3jrl5" path="res://ui/inventory/scripts/HealthBar.cs" id="9_mq5nx"]
 [ext_resource type="PackedScene" uid="uid://3fw3jnxxmlgf" path="res://ui/inventory/health_segment.tscn" id="10_mq5nx"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_xrr3d"]
-atlas = ExtResource("8_mj2rs")
-region = Rect2(0, 0, 40, 40)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_mq5nx"]
-atlas = ExtResource("8_mj2rs")
-region = Rect2(0, 82, 40, 40)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_mj2rs"]
-atlas = ExtResource("8_mj2rs")
-region = Rect2(41, 0, 40, 40)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_g3x2w"]
-atlas = ExtResource("8_mj2rs")
-region = Rect2(41, 82, 40, 40)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ec5sg"]
-atlas = ExtResource("8_mj2rs")
-region = Rect2(0, 41, 40, 40)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_ea5im"]
-atlas = ExtResource("8_mj2rs")
-region = Rect2(0, 123, 40, 40)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_o5mvv"]
-atlas = ExtResource("8_mj2rs")
-region = Rect2(82, 0, 40, 40)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_7tim7"]
-atlas = ExtResource("8_mj2rs")
-region = Rect2(82, 82, 40, 40)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_7e4u4"]
-atlas = ExtResource("8_mj2rs")
-region = Rect2(123, 0, 40, 40)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_76tis"]
-atlas = ExtResource("8_mj2rs")
-region = Rect2(123, 82, 40, 40)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_6jtak"]
-atlas = ExtResource("8_mj2rs")
-region = Rect2(164, 0, 40, 40)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_fqetf"]
-atlas = ExtResource("8_mj2rs")
-region = Rect2(164, 82, 40, 40)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_q0wwe"]
-atlas = ExtResource("8_mj2rs")
-region = Rect2(41, 41, 40, 40)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_hc5e4"]
-atlas = ExtResource("8_mj2rs")
-region = Rect2(41, 123, 40, 40)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_oixon"]
-atlas = ExtResource("8_mj2rs")
-region = Rect2(82, 41, 40, 40)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_i4p4k"]
-atlas = ExtResource("8_mj2rs")
-region = Rect2(82, 123, 40, 40)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_kw6tx"]
-atlas = ExtResource("8_xrr3d")
-region = Rect2(9, 328, 61, 41)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_su0ti"]
-atlas = ExtResource("8_xrr3d")
-region = Rect2(370, 427, 62, 40)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_0ico6"]
-atlas = ExtResource("8_xrr3d")
-region = Rect2(9, 370, 61, 40)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_1fplr"]
 atlas = ExtResource("8_xrr3d")
 region = Rect2(299, 2, 97, 20)
 
-[node name="InventoryUi" type="Control" unique_id=208627799 node_paths=PackedStringArray("Grid", "HealthBar", "Background", "Portrait1", "Portrait2", "Portrait3", "Portrait4")]
+[node name="InventoryUi" type="Control" unique_id=208627799 node_paths=PackedStringArray("Grid", "Background")]
 process_mode = 3
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 3
@@ -102,17 +25,12 @@ offset_bottom = 150.0
 mouse_filter = 2
 script = ExtResource("1_hfbh7")
 Grid = NodePath("InventoryBackground/GridContainer")
-HealthBar = NodePath("StatList/HealthBar")
 Background = NodePath("InventoryBackground")
 InvSlotScene = ExtResource("3_cedrj")
 SlotAtlas = ExtResource("3_sqqdy")
 SlotAtlasHover = ExtResource("4_mj2rs")
-Portrait1 = NodePath("CharacterPortrait1")
-Portrait2 = NodePath("CharacterPortrait2")
-Portrait3 = NodePath("CharacterPortrait3")
-Portrait4 = NodePath("CharacterPortrait4")
 
-[node name="InventoryBackground" type="NinePatchRect" parent="." unique_id=816211307 node_paths=PackedStringArray("InventoryUi")]
+[node name="InventoryBackground" type="NinePatchRect" parent="." unique_id=816211307]
 layout_mode = 0
 offset_left = 300.0
 offset_top = 44.0
@@ -123,7 +41,6 @@ patch_margin_left = 6
 patch_margin_top = 6
 patch_margin_right = 6
 patch_margin_bottom = 6
-InventoryUi = NodePath("..")
 
 [node name="GridContainer" type="GridContainer" parent="InventoryBackground" unique_id=184162948]
 layout_mode = 1
@@ -141,160 +58,6 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/h_separation = 0
 theme_override_constants/v_separation = 0
-
-[node name="GearBackground" type="NinePatchRect" parent="." unique_id=1459056947]
-layout_mode = 0
-offset_left = 64.0
-offset_top = -52.0
-offset_right = 296.0
-offset_bottom = 209.0
-texture = ExtResource("4_4bgsk")
-patch_margin_left = 6
-patch_margin_top = 6
-patch_margin_right = 6
-patch_margin_bottom = 6
-
-[node name="HeadSlot" parent="GearBackground" unique_id=330822011 instance=ExtResource("3_cedrj")]
-layout_mode = 0
-offset_left = 96.0
-offset_top = 12.0
-offset_right = 134.0
-offset_bottom = 50.0
-SlotBackgroud = SubResource("AtlasTexture_xrr3d")
-SlotHovered = SubResource("AtlasTexture_mq5nx")
-
-[node name="TorsoSlot" parent="GearBackground" unique_id=1134094738 instance=ExtResource("3_cedrj")]
-layout_mode = 0
-offset_left = 96.0
-offset_top = 60.0
-offset_right = 134.0
-offset_bottom = 98.0
-SlotBackgroud = SubResource("AtlasTexture_mj2rs")
-SlotHovered = SubResource("AtlasTexture_g3x2w")
-
-[node name="BeltSlot" parent="GearBackground" unique_id=974826185 instance=ExtResource("3_cedrj")]
-layout_mode = 0
-offset_left = 96.0
-offset_top = 108.0
-offset_right = 134.0
-offset_bottom = 146.0
-SlotBackgroud = SubResource("AtlasTexture_ec5sg")
-SlotHovered = SubResource("AtlasTexture_ea5im")
-
-[node name="NeckSlot" parent="GearBackground" unique_id=2103993794 instance=ExtResource("3_cedrj")]
-layout_mode = 0
-offset_left = 152.0
-offset_top = 36.0
-offset_right = 190.0
-offset_bottom = 74.0
-SlotBackgroud = SubResource("AtlasTexture_o5mvv")
-SlotHovered = SubResource("AtlasTexture_7tim7")
-
-[node name="OffHandSlot" parent="GearBackground" unique_id=1090356966 instance=ExtResource("3_cedrj")]
-layout_mode = 0
-offset_left = 152.0
-offset_top = 84.0
-offset_right = 190.0
-offset_bottom = 122.0
-SlotBackgroud = SubResource("AtlasTexture_7e4u4")
-SlotHovered = SubResource("AtlasTexture_76tis")
-
-[node name="MainHandSlot" parent="GearBackground" unique_id=2124278850 instance=ExtResource("3_cedrj")]
-layout_mode = 0
-offset_left = 40.0
-offset_top = 84.0
-offset_right = 78.0
-offset_bottom = 122.0
-SlotBackgroud = SubResource("AtlasTexture_6jtak")
-SlotHovered = SubResource("AtlasTexture_fqetf")
-
-[node name="BootSlot" parent="GearBackground" unique_id=2107819187 instance=ExtResource("3_cedrj")]
-layout_mode = 0
-offset_left = 96.0
-offset_top = 156.0
-offset_right = 134.0
-offset_bottom = 194.0
-SlotBackgroud = SubResource("AtlasTexture_q0wwe")
-SlotHovered = SubResource("AtlasTexture_hc5e4")
-
-[node name="RingSlot1" parent="GearBackground" unique_id=675109447 instance=ExtResource("3_cedrj")]
-layout_mode = 0
-offset_left = 40.0
-offset_top = 204.0
-offset_right = 78.0
-offset_bottom = 242.0
-SlotBackgroud = SubResource("AtlasTexture_oixon")
-SlotHovered = SubResource("AtlasTexture_i4p4k")
-
-[node name="RingSlot2" parent="GearBackground" unique_id=1395792782 instance=ExtResource("3_cedrj")]
-layout_mode = 0
-offset_left = 96.0
-offset_top = 204.0
-offset_right = 134.0
-offset_bottom = 242.0
-SlotBackgroud = SubResource("AtlasTexture_oixon")
-SlotHovered = SubResource("AtlasTexture_i4p4k")
-
-[node name="RingSlot3" parent="GearBackground" unique_id=1162107413 instance=ExtResource("3_cedrj")]
-layout_mode = 0
-offset_left = 153.0
-offset_top = 204.0
-offset_right = 191.0
-offset_bottom = 242.0
-SlotBackgroud = SubResource("AtlasTexture_oixon")
-SlotHovered = SubResource("AtlasTexture_i4p4k")
-
-[node name="CharacterPortrait1" type="TextureButton" parent="." unique_id=2131663949]
-process_mode = 3
-layout_mode = 0
-offset_left = 3.0
-offset_top = -50.0
-offset_right = 64.0
-offset_bottom = -9.0
-toggle_mode = true
-texture_normal = SubResource("AtlasTexture_kw6tx")
-texture_pressed = SubResource("AtlasTexture_su0ti")
-texture_hover = SubResource("AtlasTexture_0ico6")
-stretch_mode = 5
-
-[node name="CharacterPortrait2" type="TextureButton" parent="." unique_id=1586899397]
-process_mode = 3
-layout_mode = 0
-offset_left = 3.0
-offset_top = 70.0
-offset_right = 64.0
-offset_bottom = 111.0
-toggle_mode = true
-texture_normal = SubResource("AtlasTexture_kw6tx")
-texture_pressed = SubResource("AtlasTexture_su0ti")
-texture_hover = SubResource("AtlasTexture_0ico6")
-stretch_mode = 5
-
-[node name="CharacterPortrait3" type="TextureButton" parent="." unique_id=1931377320]
-process_mode = 3
-layout_mode = 0
-offset_left = 3.0
-offset_top = 30.0
-offset_right = 64.0
-offset_bottom = 71.0
-toggle_mode = true
-texture_normal = SubResource("AtlasTexture_kw6tx")
-texture_pressed = SubResource("AtlasTexture_su0ti")
-texture_hover = SubResource("AtlasTexture_0ico6")
-stretch_mode = 5
-
-[node name="CharacterPortrait4" type="TextureButton" parent="." unique_id=1324436572]
-process_mode = 3
-layout_mode = 0
-offset_left = 3.0
-offset_top = -10.0
-offset_right = 64.0
-offset_bottom = 31.0
-toggle_mode = true
-texture_normal = SubResource("AtlasTexture_kw6tx")
-texture_pressed = SubResource("AtlasTexture_su0ti")
-texture_hover = SubResource("AtlasTexture_0ico6")
-stretch_mode = 5
 
 [node name="StatList" type="NinePatchRect" parent="." unique_id=751037496]
 layout_mode = 0

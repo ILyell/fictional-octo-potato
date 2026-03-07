@@ -1,11 +1,11 @@
 using System.Linq;
 using Godot;
 using System.Collections.Generic;
-public partial class InteractingComponent : Node2D
+public partial class InteractingComponent : GameComponent
 {
 	[Export] public Area2D area;
 	[Export] public Label interactLabel;
-	[Export] public Character Character;
+	private Character host;
 	private List<Area2D> currentInteractions = new();
 	private bool canInteract = true;
 	void OnAreaEntered(Area2D area)
@@ -16,37 +16,34 @@ public partial class InteractingComponent : Node2D
 	{
 		currentInteractions.Remove(area);
 	}
-    // public override async void _Input(InputEvent @event)
-    // {
-    //     if (@event.IsActionPressed("interact") && canInteract)
-	// 	{
+    public override async void _Input(InputEvent @event)
+    {
+        if (@event.IsActionPressed("interact") && canInteract)
+		{
 
-	// 		if (currentInteractions.Any())
-	// 		{
-	// 			canInteract = false;
-	// 			interactLabel.Hide();
+			if (currentInteractions.Any())
+			{
+				canInteract = false;
+				interactLabel.Hide();
 
-	// 			if (currentInteractions[0] is Interactable interactable)
-	// 			{
-	// 				canInteract = false;
+				if (currentInteractions[0] is Interactable interactable)
+				{
+					canInteract = false;
 
-	// 				interactLabel.Hide();
+					interactLabel.Hide();
 
-	// 				await interactable.Interact(Character);
+					await interactable.Interact(host);
 
-	// 				canInteract = true;
-	// 			}
+					canInteract = true;
+				}
 
-	// 			canInteract = true;
-	// 		}
-	// 	}
-    // }
+				canInteract = true;
+			}
+		}
+    }
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
-        // Get player FIRST (or export it instead—see note below)
-        // if (player == null) { GD.PushError("'player' not assigned."); return; }
- 
         if (area == null)
         {
             GD.PushError("'area' is not assigned. Drag the Area2D into the exported field in the inspector.");
@@ -70,8 +67,8 @@ public partial class InteractingComponent : Node2D
 		if (currentInteractions.Count > 0 && canInteract)
 		{
 			currentInteractions.Sort((a, b) =>
-				GlobalPosition.DistanceTo(a.GlobalPosition)
-					.CompareTo(GlobalPosition.DistanceTo(b.GlobalPosition))
+				host.GlobalPosition.DistanceTo(a.GlobalPosition)
+					.CompareTo(host.GlobalPosition.DistanceTo(b.GlobalPosition))
 			);
 
 			if (currentInteractions[0] is Interactable interactable && interactable.IsInteractable)

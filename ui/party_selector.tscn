@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://dna15vvfxotxj"]
+
+[ext_resource type="Texture2D" uid="uid://c7hyddm8bbq6y" path="res://ui/inventory/art/ui_big_pieces_extra.png" id="1_pntm7"]
+[ext_resource type="Script" uid="uid://uir3gel6c0ec" path="res://ui/scripts/PartySelector.cs" id="2_ql5bl"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bryrk"]
+atlas = ExtResource("1_pntm7")
+region = Rect2(9, 328, 61, 41)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5ojhr"]
+atlas = ExtResource("1_pntm7")
+region = Rect2(370, 427, 62, 40)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wkk5f"]
+atlas = ExtResource("1_pntm7")
+region = Rect2(9, 370, 61, 40)
+
+[node name="PartySelector" type="TextureButton" unique_id=1225464686 node_paths=PackedStringArray("Portrait")]
+process_mode = 3
+toggle_mode = true
+texture_normal = SubResource("AtlasTexture_bryrk")
+texture_pressed = SubResource("AtlasTexture_5ojhr")
+texture_hover = SubResource("AtlasTexture_wkk5f")
+stretch_mode = 5
+script = ExtResource("2_ql5bl")
+Portrait = NodePath("CharacterPortrait")
+
+[node name="CharacterPortrait" type="TextureRect" parent="." unique_id=1805600528]
+layout_mode = 0
+offset_left = 27.0
+offset_top = 7.0
+offset_right = 55.0
+offset_bottom = 35.0
+expand_mode = 3
+stretch_mode = 5

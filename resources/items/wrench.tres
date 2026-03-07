@@ -20,8 +20,12 @@ animations = [{
 
 [resource]
 script = ExtResource("2_nif3s")
+IsEquipable = true
+EquipSlot = 5
 Name = "Wrench"
-Health = 3
+Damage = 1
+AttackSpeed = 1
+Reach = 5
 Description = "A simple wrench."
 Weight = 2
 InvDisplay = ExtResource("1_5cj0j")

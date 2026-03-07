@@ -17,35 +17,55 @@ public partial class Character : CharacterBody2D, IComponentHost
 	public const float Speed = 100.0f;
 	public const float JumpVelocity = -400.0f;
 	public Vector2 ScreenSize;
-	private SelectionComponent _selectable;
-	private InventoryComponent _inventory;
+	private SelectionComponent _selectionComponent;
+	private InventoryComponent _inventoryComponent;
+	private EquipmentComponent _equipmentComponent;
 	private AnimatedSprite2D _sprite;
-
+	private WorldItemSpawner WorldItemSpawner;
 	private IInteractable _pendingInteract;
 	
-	public event Action<ulong, Inventory> InventoryChanged;
+	public event Action<Character> InventoryChanged;
+	public event Action<Character> EquipmentChanged;
     public event Action<Character> Clicked;
-	public void AddToInventory(ItemData item) => _inventory.Add(item);
-	public void RemoveFromInventory(int index) => _inventory.RemoveFromSlot(index);
-	
+	public void AddToInventory(ItemData item) => _inventoryComponent.Add(item);
+	public ItemData GetInvItemAtIndex(int index) => _inventoryComponent.GetItemAtIndex(index);
+	public void RemoveFromInventory(int index) => _inventoryComponent.RemoveFromSlot(index);
+	public ItemData GetEquiped(EquipmentSlot slot) => _equipmentComponent.GetEquiped(slot);
+	public bool CanEquip(ItemData item) => _equipmentComponent.CanEquip(item);
+	public ItemData Equip(ItemData item) => _equipmentComponent.Equip(item);
+	public ItemData Unequip(EquipmentSlot slot) => _equipmentComponent.Unequip(slot);
+
+	public bool MoveOrSwapEquipment(EquipmentSlot from, EquipmentSlot to)
+	{
+		return _equipmentComponent.MoveOrSwap(from, to);
+	}
+
+	public void AddToInventoryAtIndex(ItemData item, int index)
+	{
+		_inventoryComponent.AddAtIndex(item, index);
+	}
 	public override void _Ready()
 	{
+		WorldItemSpawner = GetTree().GetFirstNodeInGroup("world_item_spawner") as WorldItemSpawner;
+
 		_gridlevel = GetNodeOrNull<GridLevel>("/root/world/GridLevel");
 
-		_selectable = GetCompOrNull<SelectionComponent>();
-		_inventory  = GetCompOrNull<InventoryComponent>();
-		_sprite     = GetNodeOrNull<AnimatedSprite2D>("CharacterSprite");
+		_selectionComponent = GetCompOrNull<SelectionComponent>();
+		_inventoryComponent  = GetCompOrNull<InventoryComponent>();
+		_equipmentComponent = GetCompOrNull<EquipmentComponent>();
 
 		if (_gridlevel == null) GD.PushError("GridLevel not found at /root/world/GridLevel");
-		if (_selectable == null) GD.PushError("Character missing Selectable component");
-		if (_inventory == null) GD.PushError("Character missing InventoryComponent");
+		if (_selectionComponent == null) GD.PushError("Character missing Selectable component");
+		if (_inventoryComponent == null) GD.PushError("Character missing InventoryComponent");
+		
+		_sprite     = GetNodeOrNull<AnimatedSprite2D>("CharacterSprite");
 		if (_sprite == null) GD.PushError("CharacterSprite node not found");
-		var area = _selectable?.GetNodeOrNull<Area2D>("SelectionArea");
+		var area = _selectionComponent?.GetNodeOrNull<Area2D>("SelectionArea");
 		if (area != null)
 			area.InputEvent += OnClickAreaInput;
-		_inventory?.SetInventory(Data.Inventory);
-		if (_inventory != null) _inventory.InventoryChanged += OnInventoryChanged;
-
+		_inventoryComponent?.SetInventory(Data.Inventory);
+		if (_inventoryComponent != null) _inventoryComponent.InventoryChanged += OnInventoryChanged;
+		if (_equipmentComponent != null) _equipmentComponent.EquipmentChanged += OnEquipmentChanged;
 		if (_sprite != null)
 		{
 			_sprite.SpriteFrames = Data.MainSprites;
@@ -63,18 +83,65 @@ public partial class Character : CharacterBody2D, IComponentHost
 		_cellSize = (Vector2)_gridlevel.CellSize;
 		ScreenSize = GetViewportRect().Size;
 
-		_selectable.OutlineMat = _sprite?.Material as ShaderMaterial;
-		_selectable?.SetSelected(false);
+		_selectionComponent.OutlineMat = _sprite?.Material as ShaderMaterial;
+		_selectionComponent?.SetSelected(false);
 
 		ZIndex = 10;
 		ZAsRelative = false;
 
 		_target = GlobalPosition;
+
+		_equipmentComponent.SetEquipment(Data.Equipment);
 	}
-	public void OnInventoryChanged(ulong id, Inventory inventory)
+	public void OnInventoryChanged(Character character)
 	{
-		InventoryChanged?.Invoke(id, inventory);
+		InventoryChanged?.Invoke(character);
 	}
+	private void OnEquipmentChanged(Character character)
+	{
+		EquipmentChanged?.Invoke(character);
+	}
+
+	public Inventory GetCharacterInventory()
+	{
+		return _inventoryComponent.Inventory;
+	}
+
+	public bool EquipFromInventory(int inventoryIndex)
+	{
+		if (_inventoryComponent == null || _equipmentComponent == null)
+			return false;
+
+		var item = _inventoryComponent.GetItemAtIndex(inventoryIndex);
+		if (!_equipmentComponent.CanEquip(item))
+			return false;
+
+		var previous = _equipmentComponent.Equip(item);
+
+		_inventoryComponent.RemoveFromSlot(inventoryIndex);
+
+		if (previous != null)
+			_inventoryComponent.Add(previous);
+
+		return true;
+	}
+
+	public void DropFromCharacterInventory(int index)
+    {   
+        var item = _inventoryComponent.GetItemAtIndex(index);
+        var playerGlobalPosition = GlobalPosition;
+        Vector2 dir = Vector2.Right;
+        var dropDistance = 24f;
+        var position = playerGlobalPosition + dir * dropDistance;
+        WorldItemSpawner.Drop(item, position);
+        _inventoryComponent.RemoveFromSlot(index);
+    }
+
+	public void MoveOrSwapInventory(int from, int to)
+	{
+		_inventoryComponent.Swap(from, to);
+	}
+
 	private void OnClickAreaInput(Node viewport, InputEvent @event, long shapeIdx)
     {
         if (@event is InputEventMouseButton mb &&
@@ -86,11 +153,11 @@ public partial class Character : CharacterBody2D, IComponentHost
     }
 	public override void _ExitTree()
 	{
-		var area = _selectable?.GetNodeOrNull<Area2D>("SelectionArea");
+		var area = _selectionComponent?.GetNodeOrNull<Area2D>("SelectionArea");
 		if (area != null)
 			area.InputEvent -= OnClickAreaInput;
 
-		if (_inventory != null)
-			_inventory.InventoryChanged -= OnInventoryChanged;
+		if (_inventoryComponent != null)
+			_inventoryComponent.InventoryChanged -= OnInventoryChanged;
 	}
 }

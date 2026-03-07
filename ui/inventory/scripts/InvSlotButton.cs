@@ -3,7 +3,7 @@ using Godot;
 public partial class InvSlotButton : TextureButton
 {
     public int Index { get; set; }
-    public InventoryUi Ui { get; set; }
+    public IItemSlotHost SlotHost { get; set; }
 
     private bool _pressed;
     private Vector2 _pressPos;
@@ -17,27 +17,27 @@ public partial class InvSlotButton : TextureButton
 
     private void OnGuiInput(InputEvent e)
     {
-        if (Ui == null) return;
-        if (!Ui.IsButtonActive(this)) return;
+        if (SlotHost == null) return;
+        if (!SlotHost.IsButtonActive(this)) return;
         if (!IsInsideTree()) return;
 
         var vp = GetViewport();
         if (vp == null) return;
 
         if (e is InputEventMouseButton mb &&
-        mb.ButtonIndex == MouseButton.Right &&
-        mb.Pressed)
+            mb.ButtonIndex == MouseButton.Right &&
+            mb.Pressed)
         {
-            // Only respond if the mouse is actually over THIS slot
             if (!GetGlobalRect().HasPoint(GetGlobalMousePosition()))
                 return;
 
-            if (Ui.SlotHasItem(Index))
+            if (SlotHost.SlotHasItem(Index))
             {
-                Ui.DropFromPlayer(Index); // better: removes from inv + drops
+                SlotHost.DropFromPlayer(Index);
                 vp.SetInputAsHandled();
             }
         }
+
         if (e is InputEventMouseButton mbl && mbl.ButtonIndex == MouseButton.Left)
         {
             _pressed = mbl.Pressed;
@@ -47,13 +47,17 @@ public partial class InvSlotButton : TextureButton
 
         if (_pressed && e is InputEventMouseMotion mm)
         {
-            if (!Ui.SlotHasItem(Index)) return;
+            if (!SlotHost.SlotHasItem(Index)) return;
             if (mm.Position.DistanceTo(_pressPos) < 6f) return;
 
-            var payload = new Godot.Collections.Dictionary { { "from", Index } };
+            var payload = new Godot.Collections.Dictionary
+            {
+                { "from", Index },
+                { "source_type", (int)SlotHost.GetDragSourceType() }
+            };
 
             Control preview = null;
-            var item = Ui.GetItemDataAtIndex(Index);
+            var item = SlotHost.GetItemDataAtIndex(Index);
             if (item?.InvDisplay != null)
             {
                 var tex = new TextureRect
@@ -61,9 +65,9 @@ public partial class InvSlotButton : TextureButton
                     Texture = item.InvDisplay,
                     CustomMinimumSize = new Vector2(24, 24),
                     StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-                    MouseFilter = MouseFilterEnum.Ignore, // IMPORTANT: don't block hover
-					TopLevel = true,
-					ZIndex = 20
+                    MouseFilter = MouseFilterEnum.Ignore,
+                    TopLevel = true,
+                    ZIndex = 20
                 };
                 preview = tex;
             }
@@ -75,43 +79,32 @@ public partial class InvSlotButton : TextureButton
             AcceptEvent();
         }
     }
-	public override bool _CanDropData(Vector2 atPosition, Variant data)
-	{
-		if (data.VariantType != Variant.Type.Dictionary) return false;
-		var dict = data.AsGodotDictionary();
-		if (!dict.ContainsKey("from")) return false;
 
-		int from = (int)dict["from"];
-		return from != Index; // valid if not dropping onto itself
-	}
+    public override bool _CanDropData(Vector2 atPosition, Variant data)
+    {
+        if (SlotHost == null) return false;
+        if (data.VariantType != Variant.Type.Dictionary) return false;
 
-	// Optional: You can leave this empty since you handle swap on DragEnd,
-	// but implementing it also works and is cleaner.
-	public override void _DropData(Vector2 atPosition, Variant data)
-	{
-		var dict = data.AsGodotDictionary();
-		int from = (int)dict["from"];
-		int to = Index;
-		if (from == to) return;
+        return SlotHost.CanAcceptDrop(Index, data.AsGodotDictionary());
+    }
 
-		Ui?.MoveOrSwap(from, to);
-	}
-	public override void _Notification(int what)
-	{
-		if (what == (int)NotificationDragEnd)
-		{
-			// If the drop was successful (some Control accepted it),
-			// _DropData already handled the swap.
-			if (IsDragSuccessful())
-			{
-				_dragging = false;
-				return;
-			}
+    public override void _DropData(Vector2 atPosition, Variant data)
+    {
+        if (SlotHost == null) return;
+        SlotHost.HandleDrop(Index, data.AsGodotDictionary());
+    }
 
-			// Only handle "dropped nowhere" here (optional)
-			// Ui?.DropItemToWorld(Index);
+    public override void _Notification(int what)
+    {
+        if (what == (int)NotificationDragEnd)
+        {
+            if (IsDragSuccessful())
+            {
+                _dragging = false;
+                return;
+            }
 
-			_dragging = false;
-		}
-	}
+            _dragging = false;
+        }
+    }
 }

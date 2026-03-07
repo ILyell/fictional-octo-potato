@@ -3,24 +3,34 @@ using System;
 
 public partial class InventoryComponent : GameComponent
 {
-	public event Action<ulong, Inventory> InventoryChanged;
+	public event Action<Character> InventoryChanged;
 	public WorldItemSpawner WorldSpawner;
 	private Character _character;
 	public Inventory Inventory { get; private set; }
-	private ulong _characterId;
 	// public event Action<int> SlotChanged;
 	public void SetInventory(Inventory inventory) => Inventory = inventory;
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{	
-		WorldSpawner = GetTree().GetFirstNodeInGroup("world_item_spawner") as WorldItemSpawner;
 		_character = GetParent<Character>();
-		_characterId = _character.GetInstanceId();
 	}
 
 	public void NotifyInventoryChanged()
 	{
-		InventoryChanged?.Invoke(_characterId, Inventory);
+		InventoryChanged?.Invoke(_character);
+	}
+
+	public void AddAtIndex(ItemData item, int index)
+	{
+		if (Inventory.GetAtIndex(index) != null)
+		{
+			Inventory.Add(item);
+			NotifyInventoryChanged();
+		} 
+		else
+		{
+			Inventory.AddAtIndex(item, index);
+		}
 	}
 	public void Swap(int from, int to)
 	{
@@ -46,18 +56,6 @@ public partial class InventoryComponent : GameComponent
 		NotifyInventoryChanged();
 	}
 
-	public void DropFromPlayer(int index)
-    {   
-        var item = GetItemAtIndex(index);
-        var playerGlobalPosition = _character.GlobalPosition;
-        Vector2 dir = Vector2.Right;
-        var dropDistance = 24f;
-        var position = playerGlobalPosition + dir * dropDistance;
-        WorldSpawner.Drop(item, position);
-        RemoveFromSlot(index);
-		NotifyInventoryChanged();
-    }
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
 	{
 	}

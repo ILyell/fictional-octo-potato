@@ -17,6 +17,7 @@ public partial class Player : Node
 			if (sel == null) return;
 
 			if (clicked != null) sel.Select(clicked.Owner, additive);
+			if (clicked == null) sel.Clear();
 			else sel.Clear();
 		}
 	}
