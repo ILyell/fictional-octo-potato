@@ -19,22 +19,22 @@ public enum EquipmentSlot
 [GlobalClass]
 public partial class Equipment : Resource
 {
-    private Dictionary<EquipmentSlot, ItemData> _slots = new();
+    [Export] public Godot.Collections.Dictionary<EquipmentSlot, ItemData> EquipedSlots = new();
 
     public Equipment()
     {
         foreach (EquipmentSlot slot in Enum.GetValues(typeof(EquipmentSlot)))
-            _slots[slot] = null;
+            EquipedSlots[slot] = null;
     }
 
-    public ItemData Get(EquipmentSlot slot)
+    public ItemData GetAtSlot(EquipmentSlot slot)
     {
-        _slots.TryGetValue(slot, out var item);
+        EquipedSlots.TryGetValue(slot, out var item);
         return item;
     }
 
-    public void Set(EquipmentSlot slot, ItemData item)
+    public void SetAtSlot(EquipmentSlot slot, ItemData item)
     {
-        _slots[slot] = item;
+        EquipedSlots[slot] = item;
     }
 }

@@ -6,14 +6,11 @@ public partial class EquipmentComponent : GameComponent
 	public event Action<Character> EquipmentChanged;
 	private Equipment _equipment;
 	private Character _character;
-	private ulong _characterId;
-
 	public Equipment Equipment => _equipment;
 
 	public override void _Ready()
 	{
 		_character = GetParent<Character>();
-		_characterId = _character.GetInstanceId();
 
 		if (_equipment == null)
 		{
@@ -29,7 +26,7 @@ public partial class EquipmentComponent : GameComponent
 
 	public ItemData GetEquiped(EquipmentSlot slot)
 	{
-		return _equipment.Get(slot);
+		return _equipment.GetAtSlot(slot);
 	}
 
 	public bool CanEquip(ItemData item)
@@ -43,16 +40,16 @@ public partial class EquipmentComponent : GameComponent
 			return null;
 		
 		var slot = item.EquipSlot;
-		var previous = _equipment.Get(slot);
-		_equipment.Set(slot, item);
+		var previous = _equipment.GetAtSlot(slot);
+		_equipment.SetAtSlot(slot, item);
 		NotifyEquipmentChanged();
 		return previous;
 	}
 
 	public ItemData Unequip(EquipmentSlot slot)
 	{
-		var previous = _equipment.Get(slot);
-		_equipment.Set(slot, null);
+		var previous = _equipment.GetAtSlot(slot);
+		_equipment.SetAtSlot(slot, null);
 		NotifyEquipmentChanged();
 		return previous;
 	}
@@ -61,8 +58,8 @@ public partial class EquipmentComponent : GameComponent
 		if (from == to)
 			return false;
 
-		var fromItem = _equipment.Get(from);
-		var toItem = _equipment.Get(to);
+		var fromItem = _equipment.GetAtSlot(from);
+		var toItem = _equipment.GetAtSlot(to);
 
 		// Nothing to move
 		if (fromItem == null && toItem == null)
@@ -75,8 +72,8 @@ public partial class EquipmentComponent : GameComponent
 		if (toItem != null && toItem.EquipSlot != from)
 			return false;
 
-		_equipment.Set(from, toItem);
-		_equipment.Set(to, fromItem);
+		_equipment.SetAtSlot(from, toItem);
+		_equipment.SetAtSlot(to, fromItem);
 
 		NotifyEquipmentChanged();
 		return true;

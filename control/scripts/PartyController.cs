@@ -15,6 +15,7 @@ public partial class PartyController : Node
    
     public void RebuildPartyNodes()
     {
+
         // Clear old nodes (you may want a nicer despawn)
         foreach (var c in _activeCharacters)
             c?.QueueFree();
@@ -52,9 +53,8 @@ public partial class PartyController : Node
     }
 	public void MoveSelected(Vector2 worldPos)
 	{
-		var selection = GetNode<SelectionController>("/root/world/SelectionController");
 
-		foreach (var node in selection.Selected)
+		foreach (var node in _selectionController.Selected)
 		{
 			if (node is Character character)
 				character.SetTargetWorld(worldPos);
@@ -63,8 +63,7 @@ public partial class PartyController : Node
 
 	public void InteractSelected(IInteractable target)
     {
-        var selection = GetNode<SelectionController>("/root/world/SelectionManager");
-        var actor = PickActor(selection); // leader/first/nearest etc.
+        var actor = PickActor(_selectionController); // leader/first/nearest etc.
         if (actor == null) return;
 
         if (target.CanInteract(actor))
@@ -81,7 +80,7 @@ public partial class PartyController : Node
     private Character PickActor(SelectionController selection)
     {
         // simplest: first selected
-        foreach (var n in selection.Selected)
+        foreach (var n in _selectionController.Selected)
             if (n is Character c) return c;
         return null;
     }

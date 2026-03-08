@@ -7,6 +7,7 @@ public partial class PartyManagmentUi : Control
 	[Export] public InventoryUi inventoryUi;
     [Export] public PortraitBar portraitBar;
     [Export] public EquipmentUi equipmentUi;
+    [Export] public StatUi statUi;
 	private Godot.Collections.Array<Character> _partyNodes = new();
 
 	private readonly List<Character> _subscribedCharacters = new();
@@ -76,6 +77,7 @@ public partial class PartyManagmentUi : Control
 
             ch.InventoryChanged += OnCharacterInventoryChanged;
             ch.EquipmentChanged += OnCharacterEquipmentChanged;
+            ch.StatsChanged += OnCharacterStatsChanged;
             _subscribedCharacters.Add(ch);
         }
 
@@ -148,6 +150,7 @@ public partial class PartyManagmentUi : Control
 
         inventoryUi.SetActiveCharacter(_activeCharacter);
         equipmentUi.SetActiveCharacter(_activeCharacter);
+        statUi.SetActiveCharacter(_activeCharacter);
     }
     public void HandleInventoryToEquipmentDrop(Character character, int inventoryIndex, EquipmentSlot targetSlot)
     {
@@ -202,15 +205,19 @@ public partial class PartyManagmentUi : Control
     }
     public void OnCharacterEquipmentChanged(Character character)
     {
-        // equipmentUi.RefreshEquipment(character);
+        if (_activeCharacter != character) return;
+        statUi.Refresh();
     }
 	public void OnCharacterInventoryChanged(Character character)
 	{
-		if (_activeCharacter == null) return;
-
+        if (_activeCharacter != character) return;
 		inventoryUi.RefreshInventory(character);
 	}
-
+    public void OnCharacterStatsChanged(Character character)
+    {
+        if (_activeCharacter != character) return;
+        statUi.Refresh();
+    }
 	// Called when the node enters the scene tree for the first time.
 
 

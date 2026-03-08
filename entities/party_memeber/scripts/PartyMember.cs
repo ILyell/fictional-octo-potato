@@ -9,7 +9,7 @@ public partial class PartyMember : Resource
     [Export] public SpriteFrames MainSprites;
     [Export] public ShaderMaterial SelectShader;
     [Export] public Equipment Equipment;
-    [Export] public Stats Stats;
+    [Export] public BaseStatsResource BaseStats;
     [Export] public Inventory Inventory;
     [Export] public PackedScene CharacterScene;
 }

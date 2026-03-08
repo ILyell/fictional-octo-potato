@@ -4,8 +4,9 @@
 [ext_resource type="PackedScene" uid="uid://cj2sbuoggduvq" path="res://ui/inventory/inventory_ui.tscn" id="2_nuvai"]
 [ext_resource type="PackedScene" uid="uid://do2o2anem4bqd" path="res://ui/portrait_bar.tscn" id="3_aem2u"]
 [ext_resource type="PackedScene" uid="uid://c7uikf53qi6gr" path="res://ui/equipment_ui.tscn" id="4_fakr3"]
+[ext_resource type="PackedScene" uid="uid://byb6606uncusj" path="res://ui/stat_ui.tscn" id="5_rqctl"]
 
-[node name="PartyManagmentUI" type="Control" unique_id=2046312929 node_paths=PackedStringArray("inventoryUi", "portraitBar", "equipmentUi")]
+[node name="PartyManagmentUI" type="Control" unique_id=2046312929 node_paths=PackedStringArray("inventoryUi", "portraitBar", "equipmentUi", "statUi")]
 process_mode = 3
 layout_mode = 3
 anchors_preset = 15
@@ -17,13 +18,14 @@ script = ExtResource("1_2vf5l")
 inventoryUi = NodePath("InventoryUi")
 portraitBar = NodePath("PortraitBar")
 equipmentUi = NodePath("EquipmentUi")
+statUi = NodePath("StatUi")
 
 [node name="InventoryUi" parent="." unique_id=208627799 node_paths=PackedStringArray("_partyUi") instance=ExtResource("2_nuvai")]
 layout_mode = 0
-offset_left = 397.0
-offset_top = 283.0
-offset_right = 437.0
-offset_bottom = 323.0
+offset_left = 697.0
+offset_top = 327.0
+offset_right = 737.0
+offset_bottom = 367.0
 _partyUi = NodePath("..")
 
 [node name="PortraitBar" parent="." unique_id=1105207387 instance=ExtResource("3_aem2u")]
@@ -40,3 +42,10 @@ offset_top = 231.0
 offset_right = 697.0
 offset_bottom = 492.0
 _partyUi = NodePath("..")
+
+[node name="StatUi" parent="." unique_id=1159880367 instance=ExtResource("5_rqctl")]
+layout_mode = 0
+offset_left = 697.0
+offset_top = 96.0
+offset_right = 1001.0
+offset_bottom = 327.0

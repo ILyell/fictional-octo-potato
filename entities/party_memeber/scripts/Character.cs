@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 
 public partial class Character : CharacterBody2D, IComponentHost
@@ -20,20 +21,39 @@ public partial class Character : CharacterBody2D, IComponentHost
 	private SelectionComponent _selectionComponent;
 	private InventoryComponent _inventoryComponent;
 	private EquipmentComponent _equipmentComponent;
+	private StatsComponent _statsComponent;
 	private AnimatedSprite2D _sprite;
 	private WorldItemSpawner WorldItemSpawner;
 	private IInteractable _pendingInteract;
 	
 	public event Action<Character> InventoryChanged;
 	public event Action<Character> EquipmentChanged;
+	public event Action<Character> StatsChanged;
     public event Action<Character> Clicked;
+	public float GetCurrentHealth() => _statsComponent.GetCurrentHealth();
+	public float GetStat(StatType type) => _statsComponent.GetStat(type);
+	public Dictionary<StatType, float> GetAllStats() => _statsComponent.GetAllStats();
 	public void AddToInventory(ItemData item) => _inventoryComponent.Add(item);
 	public ItemData GetInvItemAtIndex(int index) => _inventoryComponent.GetItemAtIndex(index);
 	public void RemoveFromInventory(int index) => _inventoryComponent.RemoveFromSlot(index);
 	public ItemData GetEquiped(EquipmentSlot slot) => _equipmentComponent.GetEquiped(slot);
 	public bool CanEquip(ItemData item) => _equipmentComponent.CanEquip(item);
-	public ItemData Equip(ItemData item) => _equipmentComponent.Equip(item);
-	public ItemData Unequip(EquipmentSlot slot) => _equipmentComponent.Unequip(slot);
+	public ItemData Equip(ItemData item)
+	{
+		var previousItem = _equipmentComponent.Equip(item);
+		_statsComponent.EquipItem(item, item.EquipSlot);
+		return previousItem;
+	} 
+	public SpriteFrames GetSpriteFrames()
+	{
+		return _sprite.SpriteFrames;
+	}
+	public ItemData Unequip(EquipmentSlot slot)
+	{
+		var item = _equipmentComponent.Unequip(slot);
+		_statsComponent.Unequip(slot);
+		return item;
+	} 
 
 	public bool MoveOrSwapEquipment(EquipmentSlot from, EquipmentSlot to)
 	{
@@ -49,23 +69,35 @@ public partial class Character : CharacterBody2D, IComponentHost
 		WorldItemSpawner = GetTree().GetFirstNodeInGroup("world_item_spawner") as WorldItemSpawner;
 
 		_gridlevel = GetNodeOrNull<GridLevel>("/root/world/GridLevel");
+		if (_gridlevel == null) GD.PushError("GridLevel not found at /root/world/GridLevel");
+
 
 		_selectionComponent = GetCompOrNull<SelectionComponent>();
-		_inventoryComponent  = GetCompOrNull<InventoryComponent>();
-		_equipmentComponent = GetCompOrNull<EquipmentComponent>();
-
-		if (_gridlevel == null) GD.PushError("GridLevel not found at /root/world/GridLevel");
 		if (_selectionComponent == null) GD.PushError("Character missing Selectable component");
+
+		_inventoryComponent  = GetCompOrNull<InventoryComponent>();
 		if (_inventoryComponent == null) GD.PushError("Character missing InventoryComponent");
-		
+
+		_equipmentComponent = GetCompOrNull<EquipmentComponent>();
+		if (_equipmentComponent == null) GD.PushError("Character missing EquipmentComponent");
+
+		_statsComponent = GetCompOrNull<StatsComponent>();
+		if (_statsComponent == null) GD.PushError("Character missing StatsComponent");
+
 		_sprite     = GetNodeOrNull<AnimatedSprite2D>("CharacterSprite");
 		if (_sprite == null) GD.PushError("CharacterSprite node not found");
+
 		var area = _selectionComponent?.GetNodeOrNull<Area2D>("SelectionArea");
 		if (area != null)
 			area.InputEvent += OnClickAreaInput;
+
 		_inventoryComponent?.SetInventory(Data.Inventory);
 		if (_inventoryComponent != null) _inventoryComponent.InventoryChanged += OnInventoryChanged;
+
+		_equipmentComponent.SetEquipment(Data.Equipment);
 		if (_equipmentComponent != null) _equipmentComponent.EquipmentChanged += OnEquipmentChanged;
+
+		if (_statsComponent != null) _statsComponent.StatsChanged += OnStatsChanged;
 		if (_sprite != null)
 		{
 			_sprite.SpriteFrames = Data.MainSprites;
@@ -91,7 +123,6 @@ public partial class Character : CharacterBody2D, IComponentHost
 
 		_target = GlobalPosition;
 
-		_equipmentComponent.SetEquipment(Data.Equipment);
 	}
 	public void OnInventoryChanged(Character character)
 	{
@@ -101,7 +132,10 @@ public partial class Character : CharacterBody2D, IComponentHost
 	{
 		EquipmentChanged?.Invoke(character);
 	}
-
+	private void OnStatsChanged(Character character)
+	{
+		StatsChanged?.Invoke(character);
+	}
 	public Inventory GetCharacterInventory()
 	{
 		return _inventoryComponent.Inventory;
@@ -120,6 +154,7 @@ public partial class Character : CharacterBody2D, IComponentHost
 
 		_inventoryComponent.RemoveFromSlot(inventoryIndex);
 
+		_statsComponent.EquipItem(item, item.EquipSlot);
 		if (previous != null)
 			_inventoryComponent.Add(previous);
 

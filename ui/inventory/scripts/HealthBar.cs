@@ -24,7 +24,7 @@ public partial class HealthBar : HBoxContainer
 		}
 	}
 
-	public void SetHealth(int current, int max)
+	public void SetHealth(float current, float max)
 	{
 			// float percent = (float) current / max;
 			// int filledSegments = Mathf.RoundToInt(percent * MaxSegements);

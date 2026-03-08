@@ -1,7 +1,32 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dil2fxrlmmmxj"]
 
 [ext_resource type="Texture2D" uid="uid://dedn242oyq8sd" path="res://resources/items/wrench/assets/wrench.png" id="1_5cj0j"]
+[ext_resource type="Script" uid="uid://bu8rv0257nua3" path="res://entities/items/scripts/StatModifier.cs" id="2_d0hn6"]
 [ext_resource type="Script" uid="uid://jr4cu63l45hc" path="res://entities/items/scripts/ItemData.cs" id="2_nif3s"]
+
+[sub_resource type="Resource" id="Resource_flmvj"]
+script = ExtResource("2_d0hn6")
+Stat = 1
+Value = 1.0
+metadata/_custom_type_script = "uid://bu8rv0257nua3"
+
+[sub_resource type="Resource" id="Resource_vmtdh"]
+script = ExtResource("2_d0hn6")
+Stat = 4
+Value = 1.0
+metadata/_custom_type_script = "uid://bu8rv0257nua3"
+
+[sub_resource type="Resource" id="Resource_hk8um"]
+script = ExtResource("2_d0hn6")
+Stat = 5
+Value = 1.0
+metadata/_custom_type_script = "uid://bu8rv0257nua3"
+
+[sub_resource type="Resource" id="Resource_d2w0s"]
+script = ExtResource("2_d0hn6")
+Stat = 6
+Value = 1.0
+metadata/_custom_type_script = "uid://bu8rv0257nua3"
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_g5xbn"]
 atlas = ExtResource("1_5cj0j")
@@ -20,14 +45,11 @@ animations = [{
 
 [resource]
 script = ExtResource("2_nif3s")
+Name = "Wrench"
+Description = "A simple wrench."
 IsEquipable = true
 EquipSlot = 5
-Name = "Wrench"
-Damage = 1
-AttackSpeed = 1
-Reach = 5
-Description = "A simple wrench."
-Weight = 2
 InvDisplay = ExtResource("1_5cj0j")
 WorldAnimation = SubResource("SpriteFrames_mqfa2")
+Modifiers = Array[ExtResource("2_d0hn6")]([SubResource("Resource_flmvj"), SubResource("Resource_vmtdh"), SubResource("Resource_hk8um"), SubResource("Resource_d2w0s")])
 metadata/_custom_type_script = "uid://jr4cu63l45hc"

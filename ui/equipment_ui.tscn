@@ -70,10 +70,8 @@ atlas = ExtResource("3_b07yf")
 region = Rect2(82, 123, 40, 40)
 
 [node name="EquipmentUi" type="NinePatchRect" unique_id=1010702225 node_paths=PackedStringArray("HeadSlot", "TorsoSlot", "BeltSlot", "NeckSlot", "OffHandSlot", "MainHandSlot", "BootSlot", "RingSlot1", "RingSlot2", "RingSlot3")]
-offset_left = 64.0
-offset_top = -52.0
-offset_right = 296.0
-offset_bottom = 209.0
+offset_right = 232.0
+offset_bottom = 261.0
 texture = ExtResource("1_xfpsf")
 patch_margin_left = 6
 patch_margin_top = 6

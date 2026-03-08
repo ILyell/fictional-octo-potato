@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://b1vtsiij7ooqk" path="res://entities/control/interacting_component.tscn" id="3_iudvs"]
 [ext_resource type="PackedScene" uid="uid://bt56dmrrvslcy" path="res://entities/control/selectable_component.tscn" id="4_uxppg"]
 [ext_resource type="PackedScene" uid="uid://o5r627o04d56" path="res://entities/control/equipment_component.tscn" id="5_toknx"]
+[ext_resource type="PackedScene" uid="uid://cf60gcc4ybitg" path="res://entities/control/stats_component.tscn" id="6_6wpsb"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4r5pv"]
 size = Vector2(10, 14)
@@ -34,3 +35,5 @@ occluder = SubResource("OccluderPolygon2D_mdl7e")
 HighlightTarget = NodePath("../CharacterSprite")
 
 [node name="EquipmentComponent" parent="." unique_id=495143409 instance=ExtResource("5_toknx")]
+
+[node name="StatsComponent" parent="." unique_id=1976983074 instance=ExtResource("6_6wpsb")]

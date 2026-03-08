@@ -5,23 +5,14 @@
 [ext_resource type="Texture2D" uid="uid://cd5tm32xhkapu" path="res://ui/inventory/art/inv_panels.png" id="3_sqqdy"]
 [ext_resource type="Texture2D" uid="uid://s0jsjskfo6xw" path="res://ui/inventory/art/inventory_bg_big.png" id="4_4bgsk"]
 [ext_resource type="Texture2D" uid="uid://drfth2xt0fexh" path="res://ui/inventory/art/inv_panels_highlight.png" id="4_mj2rs"]
-[ext_resource type="Texture2D" uid="uid://c7hyddm8bbq6y" path="res://ui/inventory/art/ui_big_pieces_extra.png" id="8_xrr3d"]
-[ext_resource type="Script" uid="uid://d1271yep3jrl5" path="res://ui/inventory/scripts/HealthBar.cs" id="9_mq5nx"]
-[ext_resource type="PackedScene" uid="uid://3fw3jnxxmlgf" path="res://ui/inventory/health_segment.tscn" id="10_mq5nx"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_1fplr"]
-atlas = ExtResource("8_xrr3d")
-region = Rect2(299, 2, 97, 20)
 
 [node name="InventoryUi" type="Control" unique_id=208627799 node_paths=PackedStringArray("Grid", "Background")]
 process_mode = 3
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 3
 anchors_preset = 0
-offset_left = 11.0
-offset_top = 110.0
-offset_right = 51.0
-offset_bottom = 150.0
+offset_right = 40.0
+offset_bottom = 40.0
 mouse_filter = 2
 script = ExtResource("1_hfbh7")
 Grid = NodePath("InventoryBackground/GridContainer")
@@ -32,10 +23,8 @@ SlotAtlasHover = ExtResource("4_mj2rs")
 
 [node name="InventoryBackground" type="NinePatchRect" parent="." unique_id=816211307]
 layout_mode = 0
-offset_left = 300.0
-offset_top = 44.0
-offset_right = 526.0
-offset_bottom = 209.0
+offset_right = 226.0
+offset_bottom = 165.0
 texture = ExtResource("4_4bgsk")
 patch_margin_left = 6
 patch_margin_top = 6
@@ -58,34 +47,3 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/h_separation = 0
 theme_override_constants/v_separation = 0
-
-[node name="StatList" type="NinePatchRect" parent="." unique_id=751037496]
-layout_mode = 0
-offset_left = 298.0
-offset_top = -98.0
-offset_right = 526.0
-offset_bottom = 41.0
-texture = ExtResource("4_4bgsk")
-patch_margin_left = 6
-patch_margin_top = 6
-patch_margin_right = 6
-patch_margin_bottom = 6
-
-[node name="TextureRect" type="TextureRect" parent="StatList" unique_id=722376817]
-layout_mode = 0
-offset_left = 24.0
-offset_top = 22.0
-offset_right = 121.0
-offset_bottom = 42.0
-texture = SubResource("AtlasTexture_1fplr")
-stretch_mode = 2
-
-[node name="HealthBar" type="HBoxContainer" parent="StatList" unique_id=418010146]
-layout_mode = 0
-offset_left = 33.0
-offset_top = 25.0
-offset_right = 112.0
-offset_bottom = 39.0
-theme_override_constants/separation = 0
-script = ExtResource("9_mq5nx")
-SegmentScene = ExtResource("10_mq5nx")
