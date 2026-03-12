@@ -1,42 +1,34 @@
 using Godot;
-using System;
 using System.Collections.Generic;
 
-public partial class HealthBar : HBoxContainer
+public partial class HealthBar : Control
 {
-	[Export] PackedScene SegmentScene;
-	[Export] public int MaxSegements = 10;
+    [Export] public PackedScene SegmentScene;
+    [Export] public HBoxContainer SegmentRow;
+    [Export] public int MaxSegements = 10;
 
-	private List<HealthSegment> _segments = new();
-	// Called when the node enters the scene tree for the first time.
-	public override void _Ready()
-	{
-		BuildSegments();
-	}
+    private List<HealthSegment> _segments = new();
 
-	private void BuildSegments()
-	{
-		for (int i = 0; i < MaxSegements; i++)
-		{
-			var seg = SegmentScene.Instantiate<HealthSegment>();
-			AddChild(seg);
-			_segments.Add(seg);
-		}
-	}
+    public override void _Ready()
+    {
+        BuildSegments();
+    }
 
-	public void SetHealth(float current, float max)
-	{
-			// float percent = (float) current / max;
-			// int filledSegments = Mathf.RoundToInt(percent * MaxSegements);
+    private void BuildSegments()
+    {
+        for (int i = 0; i < MaxSegements; i++)
+        {
+            var seg = SegmentScene.Instantiate<HealthSegment>();
+            SegmentRow.AddChild(seg);
+            _segments.Add(seg);
+        }
+    }
 
-		for (int i = 0; i < _segments.Count; i++)
-		{
-			_segments[i].SetFilled(i < current);
-		}
-	}
-
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
-	{
-	}
+    public void SetHealth(float current, float max)
+    {
+        for (int i = 0; i < _segments.Count; i++)
+        {
+            _segments[i].SetFilled(i < current);
+        }
+    }
 }

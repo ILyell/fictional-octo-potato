@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://cj2sbuoggduvq"]
 
 [ext_resource type="Script" uid="uid://nywg0265xb7f" path="res://ui/inventory/scripts/InventoryUi.cs" id="1_hfbh7"]
-[ext_resource type="PackedScene" uid="uid://dtb8jxchkejiv" path="res://ui/inventory/inv_slot.tscn" id="3_cedrj"]
-[ext_resource type="Texture2D" uid="uid://cd5tm32xhkapu" path="res://ui/inventory/art/inv_panels.png" id="3_sqqdy"]
+[ext_resource type="PackedScene" uid="uid://dtb8jxchkejiv" path="res://ui/inventory/inventory_item_display.tscn" id="3_cedrj"]
 [ext_resource type="Texture2D" uid="uid://s0jsjskfo6xw" path="res://ui/inventory/art/inventory_bg_big.png" id="4_4bgsk"]
-[ext_resource type="Texture2D" uid="uid://drfth2xt0fexh" path="res://ui/inventory/art/inv_panels_highlight.png" id="4_mj2rs"]
+[ext_resource type="Script" uid="uid://ckmcvkrcfv8ki" path="res://ui/inventory/scripts/InventoryBackground.cs" id="4_n6ryj"]
+[ext_resource type="PackedScene" uid="uid://bn15ki1vh75g0" path="res://ui/drag_preview_layer.tscn" id="5_4l1op"]
 
-[node name="InventoryUi" type="Control" unique_id=208627799 node_paths=PackedStringArray("Grid", "Background")]
+[node name="InventoryUi" type="Control" unique_id=208627799 node_paths=PackedStringArray("Background", "DragPreviewLayer", "ItemLayer")]
 process_mode = 3
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 3
@@ -15,11 +15,10 @@ offset_right = 40.0
 offset_bottom = 40.0
 mouse_filter = 2
 script = ExtResource("1_hfbh7")
-Grid = NodePath("InventoryBackground/GridContainer")
 Background = NodePath("InventoryBackground")
-InvSlotScene = ExtResource("3_cedrj")
-SlotAtlas = ExtResource("3_sqqdy")
-SlotAtlasHover = ExtResource("4_mj2rs")
+DragPreviewLayer = NodePath("DragPreviewLayer")
+ItemLayer = NodePath("ItemLayer")
+InventoryItemScene = ExtResource("3_cedrj")
 
 [node name="InventoryBackground" type="NinePatchRect" parent="." unique_id=816211307]
 layout_mode = 0
@@ -30,20 +29,12 @@ patch_margin_left = 6
 patch_margin_top = 6
 patch_margin_right = 6
 patch_margin_bottom = 6
+script = ExtResource("4_n6ryj")
 
-[node name="GridContainer" type="GridContainer" parent="InventoryBackground" unique_id=184162948]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -73.0
-offset_top = -55.5
-offset_right = 99.0
-offset_bottom = 72.5
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_constants/h_separation = 0
-theme_override_constants/v_separation = 0
+[node name="ItemLayer" type="Control" parent="." unique_id=1225657098]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="DragPreviewLayer" parent="." unique_id=71859841 instance=ExtResource("5_4l1op")]
+layout_mode = 0

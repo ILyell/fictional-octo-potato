@@ -24,29 +24,29 @@ public partial class EquipmentComponent : GameComponent
 		NotifyEquipmentChanged();
 	}
 
-	public ItemData GetEquiped(EquipmentSlot slot)
+	public InventoryItem GetEquiped(EquipmentSlot slot)
 	{
 		return _equipment.GetAtSlot(slot);
 	}
 
-	public bool CanEquip(ItemData item)
+	public bool CanEquip(InventoryItem item)
 	{
 		return item != null && item.IsEquipable;
 	}
 
-	public ItemData Equip(ItemData item)
+	public InventoryItem Equip(InventoryItem item)
 	{
 		if (!CanEquip(item))
 			return null;
 		
-		var slot = item.EquipSlot;
+		var slot = item.GetEquipmentSlot;
 		var previous = _equipment.GetAtSlot(slot);
 		_equipment.SetAtSlot(slot, item);
 		NotifyEquipmentChanged();
 		return previous;
 	}
 
-	public ItemData Unequip(EquipmentSlot slot)
+	public InventoryItem Unequip(EquipmentSlot slot)
 	{
 		var previous = _equipment.GetAtSlot(slot);
 		_equipment.SetAtSlot(slot, null);
@@ -66,10 +66,10 @@ public partial class EquipmentComponent : GameComponent
 			return false;
 
 		// If an item exists, it must be valid for the destination slot
-		if (fromItem != null && fromItem.EquipSlot != to)
+		if (fromItem != null && fromItem.GetEquipmentSlot != to)
 			return false;
 
-		if (toItem != null && toItem.EquipSlot != from)
+		if (toItem != null && toItem.GetEquipmentSlot != from)
 			return false;
 
 		_equipment.SetAtSlot(from, toItem);

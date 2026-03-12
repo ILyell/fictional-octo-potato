@@ -1,12 +1,14 @@
 using System;
+using System.Linq;
 using Godot;
 using Godot.Collections;
 
 [GlobalClass]
 public partial class Inventory : Resource
 {
-    [Export] public int Capacity = 12;
-    [Export] public Array<ItemData> Items = new();
+    [Export] public int Width = 10;
+    [Export] public int Height = 6;
+    [Export] public Array<InventoryItem> Items = new();
 
     public void Swap(int a, int b)
     {
@@ -16,37 +18,49 @@ public partial class Inventory : Resource
         EmitChanged();
     }
 
-    public int Add(ItemData item)
+    public bool AddInventoryItem(InventoryItem item)
     {
         if (item == null)
-            return -1;
-
-        // EnsureSize(); // make sure array matches Capacity
-
-        for (int i = 0; i < Items.Count; i++)
-        {
-            if (Items[i] == null)
-            {
-                Items[i] = item;
-                EmitChanged(); // since this is a Resource
-                return i;
-            }
-        }
-
-        return -1;
-    }
-    public void RemoveAtIndex(int index)
-    {
-        Items[index] = null;
+            return false;
+        Items.Add(item);
         EmitChanged();
-    }
-    public ItemData GetAtIndex(int index)
-    {
-        return Items[index];
+        return true;
     }
 
-    public void AddAtIndex(ItemData item,int index)
+    public bool AddItem(ItemData item, Vector2I position, bool rotated = false)
     {
-        Items[index] = item;
+        if (item == null)
+            return false;
+
+        var entry = new InventoryItem
+        {
+            Item = item,
+            Position = position,
+            Rotated = rotated
+        };
+
+        Items.Add(entry);
+        EmitChanged();
+        return true;
     }
+
+    public InventoryItem RemoveItem(InventoryItem item)
+    {
+        if (item == null)
+            return null;
+
+        Items.Remove(item);
+        EmitChanged();
+        return item;
+    }
+    public InventoryItem GetItem(InventoryItem item)
+    {   
+        var outItem = Items.First(i => i.Id == item.Id);
+        return outItem;
+    }
+
+    // public void AddAtIndex(ItemData item,int index)
+    // {
+    //     Items[index] = item;
+    // }
 }

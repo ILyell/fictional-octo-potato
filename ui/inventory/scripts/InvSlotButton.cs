@@ -5,79 +5,47 @@ public partial class InvSlotButton : TextureButton
     public int Index { get; set; }
     public IItemSlotHost SlotHost { get; set; }
 
-    private bool _pressed;
-    private Vector2 _pressPos;
-    private bool _dragging;
-
     public override void _Ready()
     {
         MouseFilter = MouseFilterEnum.Stop;
-        GuiInput += OnGuiInput;
     }
 
-    private void OnGuiInput(InputEvent e)
+    public override void _GuiInput(InputEvent @event)
     {
-        if (SlotHost == null) return;
-        if (!SlotHost.IsButtonActive(this)) return;
-        if (!IsInsideTree()) return;
+        if (@event is InputEventMouseButton mb && mb.ButtonIndex == MouseButton.Left)
+            GD.Print($"InvSlotButton {Index} got left mouse: pressed={mb.Pressed}");
 
-        var vp = GetViewport();
-        if (vp == null) return;
+        if (@event is InputEventMouseMotion)
+            GD.Print($"InvSlotButton {Index} got mouse motion");
+    }
+    public override Variant _GetDragData(Vector2 atPosition)
+    {
+        if (SlotHost == null) return default;
+        if (!SlotHost.IsButtonActive(this)) return default;
+        if (!SlotHost.SlotHasItem(Index)) return default;
 
-        if (e is InputEventMouseButton mb &&
-            mb.ButtonIndex == MouseButton.Right &&
-            mb.Pressed)
+        var payload = new Godot.Collections.Dictionary
         {
-            if (!GetGlobalRect().HasPoint(GetGlobalMousePosition()))
-                return;
+            { "from", Index },
+            { "source_type", (int)SlotHost.GetDragSourceType() }
+        };
 
-            if (SlotHost.SlotHasItem(Index))
+        var item = SlotHost.GetItemDataAtIndex(Index);
+        if (item?.InvDisplay != null)
+        {
+            var preview = new TextureRect
             {
-                SlotHost.DropFromPlayer(Index);
-                vp.SetInputAsHandled();
-            }
-        }
-
-        if (e is InputEventMouseButton mbl && mbl.ButtonIndex == MouseButton.Left)
-        {
-            _pressed = mbl.Pressed;
-            _pressPos = mbl.Position;
-            return;
-        }
-
-        if (_pressed && e is InputEventMouseMotion mm)
-        {
-            if (!SlotHost.SlotHasItem(Index)) return;
-            if (mm.Position.DistanceTo(_pressPos) < 6f) return;
-
-            var payload = new Godot.Collections.Dictionary
-            {
-                { "from", Index },
-                { "source_type", (int)SlotHost.GetDragSourceType() }
+                Texture = item.InvDisplay,
+                CustomMinimumSize = new Vector2(24, 24),
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                MouseFilter = MouseFilterEnum.Ignore
             };
 
-            Control preview = null;
-            var item = SlotHost.GetItemDataAtIndex(Index);
-            if (item?.InvDisplay != null)
-            {
-                var tex = new TextureRect
-                {
-                    Texture = item.InvDisplay,
-                    CustomMinimumSize = new Vector2(24, 24),
-                    StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-                    MouseFilter = MouseFilterEnum.Ignore,
-                    TopLevel = true,
-                    ZIndex = 20
-                };
-                preview = tex;
-            }
-
-            _dragging = true;
-            ForceDrag(payload, preview);
-
-            _pressed = false;
-            AcceptEvent();
+            SetDragPreview(preview);
         }
+
+        GD.Print("_GetDragData started drag from index ", Index);
+        return payload;
     }
 
     public override bool _CanDropData(Vector2 atPosition, Variant data)
@@ -85,26 +53,15 @@ public partial class InvSlotButton : TextureButton
         if (SlotHost == null) return false;
         if (data.VariantType != Variant.Type.Dictionary) return false;
 
+        GD.Print("_CanDropData target index ", Index);
         return SlotHost.CanAcceptDrop(Index, data.AsGodotDictionary());
     }
 
     public override void _DropData(Vector2 atPosition, Variant data)
     {
         if (SlotHost == null) return;
+
+        GD.Print("_DropData target index ", Index);
         SlotHost.HandleDrop(Index, data.AsGodotDictionary());
-    }
-
-    public override void _Notification(int what)
-    {
-        if (what == (int)NotificationDragEnd)
-        {
-            if (IsDragSuccessful())
-            {
-                _dragging = false;
-                return;
-            }
-
-            _dragging = false;
-        }
     }
 }

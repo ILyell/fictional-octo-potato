@@ -6,7 +6,7 @@ using System.Linq;
 
 public partial class SelectionController : Node
 {
-	[Signal] public delegate void SelectionChangedEventHandler(Godot.Collections.Array<Node> selection);
+	public event Action<Godot.Collections.Array<Node>> SelectionChangedEventHandler;
 
 	public readonly HashSet<Node> Selected = new();
 
@@ -18,7 +18,9 @@ public partial class SelectionController : Node
 				host.GetCompOrNull<SelectionComponent>()?.SetSelected(false);
 		}
 		Selected.Clear();
-		EmitSignal(SignalName.SelectionChanged, ToGodotArray());
+
+		SelectionChangedEventHandler?.Invoke(ToGodotArray());
+		// EmitSignal(SignalName.SelectionChanged, ToGodotArray());
 	}
 
 	public void Select(Node node, bool additive = false)
@@ -30,7 +32,7 @@ public partial class SelectionController : Node
 			if (node is IComponentHost host)
 				host.GetCompOrNull<SelectionComponent>()?.SetSelected(true);
 
-			EmitSignal(SignalName.SelectionChanged, ToGodotArray());
+			SelectionChangedEventHandler?.Invoke(ToGodotArray());
 		}
 	}
 
@@ -41,7 +43,7 @@ public partial class SelectionController : Node
 			if (node is IComponentHost host)
 				host.GetCompOrNull<SelectionComponent>()?.SetSelected(false);
 
-			EmitSignal(SignalName.SelectionChanged, ToGodotArray());
+			SelectionChangedEventHandler?.Invoke(ToGodotArray());
 		}
 	}
 	public void Toggle(Node node)

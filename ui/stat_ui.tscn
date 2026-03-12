@@ -1,15 +1,9 @@
 [gd_scene format=3 uid="uid://byb6606uncusj"]
 
 [ext_resource type="Texture2D" uid="uid://s0jsjskfo6xw" path="res://ui/inventory/art/inventory_bg_big.png" id="1_bnl3t"]
-[ext_resource type="Texture2D" uid="uid://c7hyddm8bbq6y" path="res://ui/inventory/art/ui_big_pieces_extra.png" id="2_iuuw0"]
 [ext_resource type="Script" uid="uid://cvo2lryn1x30r" path="res://ui/scripts/StatUi.cs" id="2_ttwtk"]
-[ext_resource type="Script" uid="uid://d1271yep3jrl5" path="res://ui/inventory/scripts/HealthBar.cs" id="3_ttwtk"]
-[ext_resource type="PackedScene" uid="uid://3fw3jnxxmlgf" path="res://ui/inventory/health_segment.tscn" id="4_mkd12"]
+[ext_resource type="PackedScene" uid="uid://cqgr7pgnltvbe" path="res://ui/health_bar.tscn" id="3_bnl3t"]
 [ext_resource type="PackedScene" uid="uid://bq6fhqcxo2l84" path="res://ui/character_portrait.tscn" id="6_ttwtk"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_1fplr"]
-atlas = ExtResource("2_iuuw0")
-region = Rect2(299, 2, 97, 20)
 
 [node name="StatUi" type="NinePatchRect" unique_id=1159880367 node_paths=PackedStringArray("AttackValue", "DefenseValue", "MoveSpeedValue", "AttackSpeedValue", "AttackReachValue", "WeightValue", "Health", "Portrait")]
 offset_right = 304.0
@@ -29,20 +23,12 @@ WeightValue = NodePath("StatList/WeightValue")
 Health = NodePath("HealthBar")
 Portrait = NodePath("CharacterPortrait")
 
-[node name="HealthBar" type="HBoxContainer" parent="." unique_id=963631347]
-layout_mode = 0
-offset_left = 182.0
-offset_top = 138.0
-offset_right = 279.0
-offset_bottom = 158.0
-theme_override_constants/separation = 0
-script = ExtResource("3_ttwtk")
-SegmentScene = ExtResource("4_mkd12")
-
-[node name="TextureRect" type="TextureRect" parent="HealthBar" unique_id=8331343]
-layout_mode = 2
-texture = SubResource("AtlasTexture_1fplr")
-stretch_mode = 2
+[node name="HealthBar" parent="." unique_id=1164000084 instance=ExtResource("3_bnl3t")]
+layout_mode = 1
+offset_left = 186.0
+offset_top = 136.0
+offset_right = -118.0
+offset_bottom = -95.0
 
 [node name="StatList" type="GridContainer" parent="." unique_id=121297871]
 layout_mode = 0

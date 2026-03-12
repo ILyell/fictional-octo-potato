@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://do2o2anem4bqd" path="res://ui/portrait_bar.tscn" id="3_aem2u"]
 [ext_resource type="PackedScene" uid="uid://c7uikf53qi6gr" path="res://ui/equipment_ui.tscn" id="4_fakr3"]
 [ext_resource type="PackedScene" uid="uid://byb6606uncusj" path="res://ui/stat_ui.tscn" id="5_rqctl"]
+[ext_resource type="Script" uid="uid://d2p3nar06w7x1" path="res://ui/scripts/DropCatch.cs" id="6_rre7q"]
 
 [node name="PartyManagmentUI" type="Control" unique_id=2046312929 node_paths=PackedStringArray("inventoryUi", "portraitBar", "equipmentUi", "statUi")]
 process_mode = 3
@@ -20,13 +21,19 @@ portraitBar = NodePath("PortraitBar")
 equipmentUi = NodePath("EquipmentUi")
 statUi = NodePath("StatUi")
 
-[node name="InventoryUi" parent="." unique_id=208627799 node_paths=PackedStringArray("_partyUi") instance=ExtResource("2_nuvai")]
+[node name="DropCatch" type="Control" parent="." unique_id=933713877 node_paths=PackedStringArray("PartyUi")]
+anchors_preset = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+script = ExtResource("6_rre7q")
+PartyUi = NodePath("..")
+
+[node name="InventoryUi" parent="." unique_id=208627799 instance=ExtResource("2_nuvai")]
 layout_mode = 0
 offset_left = 697.0
 offset_top = 327.0
 offset_right = 737.0
 offset_bottom = 367.0
-_partyUi = NodePath("..")
 
 [node name="PortraitBar" parent="." unique_id=1105207387 instance=ExtResource("3_aem2u")]
 layout_mode = 1

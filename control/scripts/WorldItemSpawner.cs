@@ -10,7 +10,7 @@ public partial class WorldItemSpawner : Node
 
 	public void Drop(ItemData data, Vector2 positon)
 	{
-		var item = ItemScene.Instantiate<Item>();
+		var item = ItemScene.Instantiate<WorldItem>();
 	
 		item.SetData(data);
 		item.GlobalPosition = positon;

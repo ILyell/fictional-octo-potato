@@ -1,7 +1,14 @@
 using Godot;
 using Godot.Collections;
 using System;
-
+using System.Linq;
+public enum PartySlot
+{
+    FirstSlot,
+    SecondSlot,
+    ThirdSlot,
+    ForthSlot
+}
 public partial class PartyController : Node
 {
 	[Export] public Vector2 snap = new Vector2(32, 32);
@@ -11,7 +18,7 @@ public partial class PartyController : Node
 	private readonly Array<Character> _activeCharacters = new();
 
     public Array<Character> GetActiveCharacters() => _activeCharacters;
-	[Signal] public delegate void PartyNodesChangedEventHandler(Array<Character> partyNodes);
+	public event Action<Array<Character>> PartyNodesChangedEventHandler;
    
     public void RebuildPartyNodes()
     {
@@ -30,14 +37,18 @@ public partial class PartyController : Node
 
             var character = member.CharacterScene.Instantiate<Character>();
 
-            // If your Character node “uses” the PartyMember resource:
-            character.Data = member; // or character.Init(member)
+            character.Data = member; 
             character.Clicked += OnCharacterClicked;
+            character.Position = new Vector2
+            {
+                X = 250,
+                Y = 200
+            };
             AddChild(character);
             _activeCharacters.Add(character);
         }
 
-        EmitSignal(SignalName.PartyNodesChanged, _activeCharacters);
+        PartyNodesChangedEventHandler?.Invoke(_activeCharacters);
     }
 	public override void _Ready()
 	{
@@ -57,13 +68,13 @@ public partial class PartyController : Node
 		foreach (var node in _selectionController.Selected)
 		{
 			if (node is Character character)
-				character.SetTargetWorld(worldPos);
+				character.SetWorldTarget(worldPos);
 		}
 	}	
 
 	public void InteractSelected(IInteractable target)
     {
-        var actor = PickActor(_selectionController); // leader/first/nearest etc.
+        var actor = PickActor(_selectionController); 
         if (actor == null) return;
 
         if (target.CanInteract(actor))
@@ -72,14 +83,12 @@ public partial class PartyController : Node
         }
         else
         {
-            // Move into range, then interact when arrived
-            actor.MoveToAndThenInteract(target);
+            // actor.MoveToAndThenInteract(target);
         }
     }
 
     private Character PickActor(SelectionController selection)
     {
-        // simplest: first selected
         foreach (var n in _selectionController.Selected)
             if (n is Character c) return c;
         return null;
@@ -90,6 +99,38 @@ public partial class PartyController : Node
 	{
 	}
 
+	public bool TrySwapItem(DragContext drag, ItemDestination destination)
+	{
+		if (drag == null || drag.Item == null)
+			return false;
+
+		return destination switch
+		{
+			CharacterDestination dest => TryMoveItemToCharacter(drag, dest.character),
+			_ => false
+		};
+	}
+
+    public bool TryMoveItemToCharacter(DragContext context, Character destinationCharacter)
+    {
+        if (context.SourceType != DragSourceType.Character)
+            return false;
+
+        var item = context.Item;
+        var dCharacter = _activeCharacters.First(c => c == destinationCharacter);
+        var sourceCharacter = _activeCharacters.First(c => c == context.SourceCharacter);
+
+        var itemCopy = sourceCharacter.RemoveFromInventory(item);
+        if (itemCopy == null)
+            return false;
+
+        if (!dCharacter.TryAddItem(itemCopy))
+        {
+            sourceCharacter.TryAddItem(itemCopy);
+            return false;
+        }
+        return true;
+    }
     public override void _ExitTree()
     {
         foreach (var ch in _activeCharacters)

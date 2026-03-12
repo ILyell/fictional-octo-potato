@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://nl0egn7ovqf7"]
+
+[ext_resource type="Script" uid="uid://bx6vcce50gdfk" path="res://ui/scripts/InventorySlot.cs" id="1_d1f1n"]
+
+[node name="InventorySlot" type="Control" unique_id=844505436]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -1240.0
+offset_bottom = -680.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_d1f1n")
+
+[node name="Panel" type="Panel" parent="." unique_id=1512500367]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Background" type="TextureRect" parent="Panel" unique_id=1951451134]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="ItemDisplay" type="TextureRect" parent="Panel" unique_id=612465253]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 7.0
+offset_right = 34.0
+offset_bottom = 33.0
+stretch_mode = 5

@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://dtb8jxchkejiv"]
+
+[ext_resource type="Script" uid="uid://dl0gnfat8e32d" path="res://ui/inventory/scripts/InventoryItemDisplay.cs" id="1_qj4a8"]
+
+[node name="InventoryItemDisplay" type="Control" unique_id=1246498566 node_paths=PackedStringArray("Icon")]
+process_mode = 3
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 38.0
+offset_bottom = 38.0
+script = ExtResource("1_qj4a8")
+Icon = NodePath("ItemDisplay")
+
+[node name="ItemDisplay" type="TextureRect" parent="." unique_id=1236599152]
+z_index = 2
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 0
+offset_right = 38.0
+offset_bottom = 38.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5

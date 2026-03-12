@@ -33,44 +33,45 @@ public partial class Character : CharacterBody2D, IComponentHost
 	public float GetCurrentHealth() => _statsComponent.GetCurrentHealth();
 	public float GetStat(StatType type) => _statsComponent.GetStat(type);
 	public Dictionary<StatType, float> GetAllStats() => _statsComponent.GetAllStats();
-	public void AddToInventory(ItemData item) => _inventoryComponent.Add(item);
-	public ItemData GetInvItemAtIndex(int index) => _inventoryComponent.GetItemAtIndex(index);
-	public void RemoveFromInventory(int index) => _inventoryComponent.RemoveFromSlot(index);
-	public ItemData GetEquiped(EquipmentSlot slot) => _equipmentComponent.GetEquiped(slot);
-	public bool CanEquip(ItemData item) => _equipmentComponent.CanEquip(item);
-	public ItemData Equip(ItemData item)
+	// public ItemData GetInvItemAtIndex(int index) => _inventoryComponent.GetItemAtIndex(index);
+	public InventoryItem RemoveFromInventory(InventoryItem item) => _inventoryComponent.RemoveFromInventory(item);
+	public void AddInventoryItem(InventoryItem item) => _inventoryComponent.AddInventoryItem(item);
+	public bool CanPlaceItem(InventoryItem item, Vector2I pos) => _inventoryComponent.CanPlaceItem(item, pos);
+	public Inventory GetCharacterInventory() => Data.Inventory;
+	public InventoryItem GetEquiped(EquipmentSlot slot) => _equipmentComponent.GetEquiped(slot);
+	public bool CanEquip(InventoryItem item) => _equipmentComponent.CanEquip(item);
+	public InventoryItem GetItemAt(Vector2I cell) => _inventoryComponent.GetItemAt(cell);
+	public bool TryAddItem(InventoryItem item) => _inventoryComponent.TryAddItem(item);
+	public InventoryItem Equip(InventoryItem item)
 	{
 		var previousItem = _equipmentComponent.Equip(item);
-		_statsComponent.EquipItem(item, item.EquipSlot);
+		_statsComponent.EquipItem(item.Item, item.GetEquipmentSlot);
 		return previousItem;
 	} 
+
 	public SpriteFrames GetSpriteFrames()
 	{
 		return _sprite.SpriteFrames;
 	}
-	public ItemData Unequip(EquipmentSlot slot)
+
+	public InventoryItem Unequip(EquipmentSlot slot)
 	{
 		var item = _equipmentComponent.Unequip(slot);
 		_statsComponent.Unequip(slot);
 		return item;
 	} 
 
-	public bool MoveOrSwapEquipment(EquipmentSlot from, EquipmentSlot to)
-	{
-		return _equipmentComponent.MoveOrSwap(from, to);
-	}
-
-	public void AddToInventoryAtIndex(ItemData item, int index)
-	{
-		_inventoryComponent.AddAtIndex(item, index);
-	}
 	public override void _Ready()
 	{
+		var nodes = GetTree().GetNodesInGroup("Level");
+
+		if (nodes.Count > 0)
+		{
+			_level = nodes[0] as TestLevel;
+		}
+		_gridlevel = _level.GetGridLevel();
+		_groundLayer = _level.GetGroundLayer();
 		WorldItemSpawner = GetTree().GetFirstNodeInGroup("world_item_spawner") as WorldItemSpawner;
-
-		_gridlevel = GetNodeOrNull<GridLevel>("/root/world/GridLevel");
-		if (_gridlevel == null) GD.PushError("GridLevel not found at /root/world/GridLevel");
-
 
 		_selectionComponent = GetCompOrNull<SelectionComponent>();
 		if (_selectionComponent == null) GD.PushError("Character missing Selectable component");
@@ -112,7 +113,7 @@ public partial class Character : CharacterBody2D, IComponentHost
 			_sprite.Play("idle");
 		}
 
-		_cellSize = (Vector2)_gridlevel.CellSize;
+		// _cellSize = (Vector2)_gridlevel.Cell
 		ScreenSize = GetViewportRect().Size;
 
 		_selectionComponent.OutlineMat = _sprite?.Material as ShaderMaterial;
@@ -121,7 +122,6 @@ public partial class Character : CharacterBody2D, IComponentHost
 		ZIndex = 10;
 		ZAsRelative = false;
 
-		_target = GlobalPosition;
 
 	}
 	public void OnInventoryChanged(Character character)
@@ -136,46 +136,199 @@ public partial class Character : CharacterBody2D, IComponentHost
 	{
 		StatsChanged?.Invoke(character);
 	}
-	public Inventory GetCharacterInventory()
-	{
-		return _inventoryComponent.Inventory;
-	}
 
-	public bool EquipFromInventory(int inventoryIndex)
+	public bool TryMoveItem(DragContext drag, ItemDestination destination)
 	{
-		if (_inventoryComponent == null || _equipmentComponent == null)
+		if (drag == null || drag.Item == null)
 			return false;
 
-		var item = _inventoryComponent.GetItemAtIndex(inventoryIndex);
-		if (!_equipmentComponent.CanEquip(item))
+		return destination switch
+		{
+			InventoryDestination inv => TryMoveToInventory(drag, inv.Cell),
+			EquipmentDestination eq => TryMoveToEquipment(drag, eq.Slot),
+			AutoInventoryDestination => TryAutoMoveItemToInventory(drag),
+			WorldDestination => TryMoveItemToWorld(drag),
+			_ => false
+		};
+	}
+	private bool TryAutoMoveItemToInventory(DragContext drag)
+	{
+		switch (drag.SourceType)
+		{
+			case DragSourceType.World:
+			{
+				var added = _inventoryComponent.TryAddItem(drag.Item);
+				if (!added)
+					return false;
+
+				drag.WorldItem?.QueueFree();
+				return true;
+			}
+
+			case DragSourceType.Equipment:
+			{
+				var unequipped = Unequip(drag.EquipmentSlot);
+				if (unequipped == null)
+					return false;
+
+				return _inventoryComponent.TryAddItem(unequipped);
+			}
+
+			case DragSourceType.Inventory:
+				return _inventoryComponent.TryAddItem(drag.Item);
+		}
+
+		return false;
+	}
+
+	private bool TryMoveToInventory(DragContext drag, Vector2I targetCell)
+	{
+		var item = drag.Item;
+		item.Position = targetCell;
+
+		switch (drag.SourceType)
+		{
+			case DragSourceType.Inventory:
+			{
+				if (!_inventoryComponent.CanPlaceItem(item, targetCell))
+					return false;
+
+				_inventoryComponent.MoveOrSwap(item);
+				return true;
+			}
+
+			case DragSourceType.Equipment:
+			{
+				if (!_inventoryComponent.CanPlaceItem(item, targetCell))
+					return false;
+
+				var unequipped = Unequip(drag.EquipmentSlot);
+				if (unequipped == null)
+					return false;
+
+				unequipped.Position = targetCell;
+				AddInventoryItem(unequipped);
+				return true;
+			}
+		}
+
+		return false;
+	}
+	private bool TryMoveItemToWorld(DragContext drag)
+	{
+		if (drag.Item?.Item == null || WorldItemSpawner == null)
 			return false;
 
-		var previous = _equipmentComponent.Equip(item);
+		switch (drag.SourceType)
+		{
+			case DragSourceType.Inventory:
+			{
+				var item = _inventoryComponent.GetItem(drag.Item);
+				if (item == null)
+					return false;
 
-		_inventoryComponent.RemoveFromSlot(inventoryIndex);
+				RemoveFromInventory(item);
 
-		_statsComponent.EquipItem(item, item.EquipSlot);
-		if (previous != null)
-			_inventoryComponent.Add(previous);
+				Vector2 dropPos = GlobalPosition + Vector2.Right * 24f;
+				WorldItemSpawner.Drop(item.Item, dropPos);
+				return true;
+			}
 
-		return true;
+			case DragSourceType.Equipment:
+			{
+				var item = Unequip(drag.EquipmentSlot);
+				if (item == null)
+					return false;
+
+				Vector2 dropPos = GlobalPosition + Vector2.Right * 24f;
+				WorldItemSpawner.Drop(item.Item, dropPos);
+				return true;
+			}
+		}
+
+		return false;
 	}
 
-	public void DropFromCharacterInventory(int index)
-    {   
-        var item = _inventoryComponent.GetItemAtIndex(index);
-        var playerGlobalPosition = GlobalPosition;
-        Vector2 dir = Vector2.Right;
-        var dropDistance = 24f;
-        var position = playerGlobalPosition + dir * dropDistance;
-        WorldItemSpawner.Drop(item, position);
-        _inventoryComponent.RemoveFromSlot(index);
-    }
-
-	public void MoveOrSwapInventory(int from, int to)
+	private bool TryMoveToEquipment(DragContext drag, EquipmentSlot targetSlot)
 	{
-		_inventoryComponent.Swap(from, to);
+		var item = drag.Item;
+
+		if (item.Item == null || !item.Item.IsEquipable)
+			return false;
+
+		if (item.Item.EquipSlot != targetSlot)
+			return false;
+
+		switch (drag.SourceType)
+		{
+			case DragSourceType.Inventory:
+			{
+				var inventoryItem = _inventoryComponent.GetItem(item);
+				if (inventoryItem == null)
+					return false;
+
+				RemoveFromInventory(inventoryItem);
+
+				var previous = _equipmentComponent.Equip(inventoryItem);
+				_statsComponent.EquipItem(inventoryItem.Item, targetSlot);
+
+				if (previous != null)
+				{
+					var addedBack = _inventoryComponent.TryAddItem(previous);
+					if (!addedBack)
+					{
+						// rollback
+						var current = Unequip(targetSlot);
+						if (current != null)
+							AddInventoryItem(current);
+
+						AddInventoryItem(previous);
+						AddInventoryItem(inventoryItem);
+						return false;
+					}
+				}
+
+				return true;
+			}
+
+			case DragSourceType.Equipment:
+			{
+				if (drag.EquipmentSlot == targetSlot)
+					return true;
+
+				var sourceItem = GetEquiped(drag.EquipmentSlot);
+				if (sourceItem == null)
+					return false;
+
+				var targetItem = GetEquiped(targetSlot);
+
+				if (targetItem != null && targetItem.Item.EquipSlot != drag.EquipmentSlot)
+					return false;
+
+				var removedSource = Unequip(drag.EquipmentSlot);
+				if (removedSource == null)
+					return false;
+
+				InventoryItem removedTarget = null;
+				if (targetItem != null)
+					removedTarget = Unequip(targetSlot);
+
+				var previous = _equipmentComponent.Equip(removedSource);
+				_statsComponent.EquipItem(removedSource.Item, targetSlot);
+
+				if (removedTarget != null)
+				{
+					_equipmentComponent.Equip(removedTarget);
+					_statsComponent.EquipItem(removedTarget.Item, drag.EquipmentSlot);
+				}
+
+				return true;
+			}
+		}
+
+		return false;
 	}
+
 
 	private void OnClickAreaInput(Node viewport, InputEvent @event, long shapeIdx)
     {

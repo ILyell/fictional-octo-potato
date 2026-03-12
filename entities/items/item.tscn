@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cvijt0ystpry8"]
 
-[ext_resource type="Script" uid="uid://q42psfse2k3d" path="res://entities/items/scripts/Item.cs" id="1_h1ip2"]
+[ext_resource type="Script" uid="uid://q42psfse2k3d" path="res://entities/items/scripts/WorldItem.cs" id="1_h1ip2"]
 [ext_resource type="Shader" uid="uid://bkcu5ev226ivh" path="res://entities/assets/character.gdshader" id="2_l3fek"]
 [ext_resource type="PackedScene" uid="uid://p4xdldlnhwxp" path="res://entities/control/interactable.tscn" id="3_8mvbd"]
 

@@ -1,13 +1,26 @@
 [gd_resource type="Resource" script_class="PartyMember" format=3 uid="uid://dtili2s0kiwh0"]
 
+[ext_resource type="Script" uid="uid://88icc3llufj1" path="res://entities/party_memeber/scripts/BaseStatsResource.cs" id="1_8hbqg"]
 [ext_resource type="PackedScene" uid="uid://btfdgi35524i0" path="res://entities/party_memeber/character.tscn" id="1_d6slr"]
-[ext_resource type="Resource" uid="uid://iwav6a3l5yf6" path="res://resources/characters/SecondRobot/inventory/second_equip.tres" id="2_8hbqg"]
-[ext_resource type="Resource" uid="uid://cvr5mc1pihi0w" path="res://resources/characters/SecondRobot/inventory/second-robot-inventory.tres" id="3_8hbqg"]
+[ext_resource type="Script" uid="uid://crdidq2gv4ycy" path="res://entities/party_memeber/scripts/Equipment.cs" id="4_5k0c8"]
 [ext_resource type="SpriteFrames" uid="uid://bkycwdu6o2owl" path="res://resources/characters/SecondRobot/assets/SpriteFrames/second_robot_main.tres" id="4_eqn15"]
 [ext_resource type="Shader" uid="uid://bkcu5ev226ivh" path="res://entities/assets/character.gdshader" id="5_5k0c8"]
 [ext_resource type="Texture2D" uid="uid://cmcvpgf8m2fa5" path="res://resources/characters/SecondRobot/assets/robot-idle-cut-second-robot.png" id="5_awlxn"]
+[ext_resource type="Script" uid="uid://b88d5erjlpt63" path="res://entities/items/scripts/InventoryItem.cs" id="5_l3hhu"]
 [ext_resource type="Script" uid="uid://b2tjeuihn5td6" path="res://entities/party_memeber/scripts/PartyMember.cs" id="6_awlxn"]
-[ext_resource type="Resource" uid="uid://bntfttev6fisr" path="res://resources/characters/SecondRobot/inventory/second_stats.tres" id="7_eqn15"]
+[ext_resource type="Script" uid="uid://c12egp4hqm3fn" path="res://entities/control/scripts/Inventory.cs" id="6_q7swu"]
+
+[sub_resource type="Resource" id="Resource_eqn15"]
+script = ExtResource("1_8hbqg")
+metadata/_custom_type_script = "uid://88icc3llufj1"
+
+[sub_resource type="Resource" id="Resource_awlxn"]
+script = ExtResource("4_5k0c8")
+metadata/_custom_type_script = "uid://crdidq2gv4ycy"
+
+[sub_resource type="Resource" id="Resource_ssppj"]
+script = ExtResource("6_q7swu")
+metadata/_custom_type_script = "uid://c12egp4hqm3fn"
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_l3hhu"]
 atlas = ExtResource("5_awlxn")
@@ -25,8 +38,8 @@ Name = "Second Robot"
 Portrait = SubResource("AtlasTexture_l3hhu")
 MainSprites = ExtResource("4_eqn15")
 SelectShader = SubResource("ShaderMaterial_q7swu")
-Equipment = ExtResource("2_8hbqg")
-Stats = ExtResource("7_eqn15")
-Inventory = ExtResource("3_8hbqg")
+Equipment = SubResource("Resource_awlxn")
+BaseStats = SubResource("Resource_eqn15")
+Inventory = SubResource("Resource_ssppj")
 CharacterScene = ExtResource("1_d6slr")
 metadata/_custom_type_script = "uid://b2tjeuihn5td6"

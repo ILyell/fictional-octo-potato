@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://cqgr7pgnltvbe"]
+
+[ext_resource type="Script" uid="uid://d1271yep3jrl5" path="res://ui/inventory/scripts/HealthBar.cs" id="1_prk0l"]
+[ext_resource type="Texture2D" uid="uid://c7hyddm8bbq6y" path="res://ui/inventory/art/ui_big_pieces_extra.png" id="2_1w8tp"]
+[ext_resource type="PackedScene" uid="uid://3fw3jnxxmlgf" path="res://ui/inventory/health_segment.tscn" id="2_thfh1"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_thfh1"]
+atlas = ExtResource("2_1w8tp")
+region = Rect2(299, 2, 97, 20)
+
+[node name="HealthBar" type="Control" unique_id=1164000084 node_paths=PackedStringArray("SegmentRow")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -1183.0
+offset_bottom = -700.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_prk0l")
+SegmentScene = ExtResource("2_thfh1")
+SegmentRow = NodePath("HealthBarContainer")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1799471248]
+layout_mode = 0
+offset_right = 97.0
+offset_bottom = 20.0
+texture = SubResource("AtlasTexture_thfh1")
+stretch_mode = 2
+
+[node name="HealthBarContainer" type="HBoxContainer" parent="." unique_id=1958952642]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 3.0
+offset_right = 88.0
+offset_bottom = 17.0
+theme_override_constants/separation = 0

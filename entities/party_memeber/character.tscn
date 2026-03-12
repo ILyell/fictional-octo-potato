@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://cf60gcc4ybitg" path="res://entities/control/stats_component.tscn" id="6_6wpsb"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4r5pv"]
-size = Vector2(10, 14)
+size = Vector2(7, 3)
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_mdl7e"]
 closed = false
@@ -19,7 +19,7 @@ collision_layer = 2
 script = ExtResource("1_toknx")
 
 [node name="MainCollision" type="CollisionShape2D" parent="." unique_id=2048207350]
-position = Vector2(0, 2)
+position = Vector2(0.5, 7.5)
 shape = SubResource("RectangleShape2D_4r5pv")
 
 [node name="CharacterSprite" type="AnimatedSprite2D" parent="." unique_id=1807412883]

@@ -3,53 +3,66 @@ using System.Collections.Generic;
 
 public partial class PortraitBar : Control
 {
-	private PartyManagmentUi _party_ui;
-	[Export] public VBoxContainer PortraitContainer;
-	private PartySelector[] _portraits;
-	private ButtonGroup _portraitGroup = new ButtonGroup();       
-	// Called when the node enters the scene tree for the first time.
-	public override void _Ready()
-	{
-		var children = PortraitContainer.GetChildren();
+    private PartyManagmentUi _party_ui;
 
-		var list = new List<PartySelector>();
-		foreach (var child in PortraitContainer.GetChildren())
-		{
-			if (child is PartySelector button)
-				list.Add(button);
-		}
+    [Export] public VBoxContainer PortraitContainer;
 
-		_portraits = list.ToArray();
-		_party_ui = GetParent<PartyManagmentUi>();
-		if (_party_ui == null)
-		{
-			GD.PrintErr("Party UI not found in PortaitBar");
-		}
-		for (int i = 0; i < _portraits.Length; i++)
-		{
-			int index = i;
+    private Dictionary<PartySlot, PartySelector> _portraits = new();
+    private ButtonGroup _portraitGroup = new ButtonGroup();
 
-			_portraits[i].ToggleMode = true;
-			_portraits[i].ButtonGroup = _portraitGroup;
+    public override void _Ready()
+    {
+        _party_ui = GetParent<PartyManagmentUi>();
+        if (_party_ui == null)
+        {
+            GD.PrintErr("Party UI not found in PortraitBar");
+            return;
+        }
 
-			_portraits[i].Pressed += () => SetActivePartyMember(index);
-		}
+        var children = PortraitContainer.GetChildren();
 
-		_portraits[0].ButtonPressed = true;
-		SetActivePartyMember(0);
-	}
+        int i = 0;
+        foreach (var child in children)
+        {
+            if (child is not PartySelector button)
+                continue;
 
-	public void SetButtonPortrait(Texture2D texture, int index)
-	{
-		_portraits[index].SetButtonPortrait(texture);
-	}
+            if (i >= System.Enum.GetValues(typeof(PartySlot)).Length)
+                break;
 
-	public void SetActivePartyMember(int index)
-	{
-		_party_ui.SetActivePartyMember(index);
-	}
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
-	{
-	}
+            PartySlot slot = (PartySlot)i;
+
+            button.ToggleMode = true;
+            button.ButtonGroup = _portraitGroup;
+            button.Slot = slot;
+            PartySlot capturedSlot = slot;
+            button.Pressed += () => SetActivePartyMember(capturedSlot);
+            button.EventItemDroppedOnPortait += OnItemDroppedOnPortrait;
+            _portraits[slot] = button;
+
+            i++;
+        }
+
+    }
+    private void OnItemDroppedOnPortrait(PartySlot slot, DragContext drag)
+    {
+        drag.SourceType = DragSourceType.Character;
+        _party_ui.TryDropOnPartyMember(slot, drag);
+    }
+    public void SetButtonPortrait(Texture2D texture, PartySlot slot)
+    {
+        if (_portraits.TryGetValue(slot, out var button))
+            button.SetButtonPortrait(texture);
+    }
+
+    public void SetActiveButton(PartySlot slot)
+    {   
+        PartySelector button;
+        _portraits.TryGetValue(slot,out button);
+        button.ButtonPressed = true;
+    }
+    public void SetActivePartyMember(PartySlot slot)
+    {
+        _party_ui.SetActivePartyMember(slot);
+    }
 }

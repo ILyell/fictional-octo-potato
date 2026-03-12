@@ -1,6 +1,8 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
+
 
 public partial class PartyManagmentUi : Control
 {
@@ -8,17 +10,15 @@ public partial class PartyManagmentUi : Control
     [Export] public PortraitBar portraitBar;
     [Export] public EquipmentUi equipmentUi;
     [Export] public StatUi statUi;
-	private Godot.Collections.Array<Character> _partyNodes = new();
+	private Dictionary<PartySlot, Character> _party = new();
 
-	private readonly List<Character> _subscribedCharacters = new();
-
+    public Character GetActiveCharacter() => _activeCharacter;
 	private Character _activeCharacter;
-    private int _activePartyIndex = 0;
+    [Export] public PartyController _partyController;
     private bool isOpen = false;
 	public override void _Ready()
 	{
-		var partyController = GetNodeOrNull<PartyController>("/root/world/PartyController");
-        if (partyController == null)
+        if (_partyController == null)
         {
             GD.PushError("PartyController not found at /root/world/PartyController");
             return;
@@ -29,11 +29,20 @@ public partial class PartyManagmentUi : Control
             GD.PushError("SelectionController not found at /root/world/SelectionController");
             return;
         }
-        partyController.PartyNodesChanged += OnPartyNodesChanged;
-        selectionController.SelectionChanged += OnSelectionChanged;
-        OnPartyNodesChanged(partyController.GetActiveCharacters());
+        _partyController.PartyNodesChangedEventHandler += OnPartyNodesChanged;
+        selectionController.SelectionChangedEventHandler += OnSelectionChanged;
+        
+        equipmentUi.EventTryMoveItem += TryMoveItem;
+        inventoryUi.EventTryMoveItem += TryMoveItem;
+        OnPartyNodesChanged(_partyController.GetActiveCharacters());
         Close();
 	}
+
+    public void TryMoveItem(DragContext dragContext, ItemDestination destination)
+    {
+        _activeCharacter.TryMoveItem(dragContext, destination);
+    }
+
     public override void _Input(InputEvent @event)
     {
         if (@event.IsActionPressed("inv"))
@@ -66,30 +75,42 @@ public partial class PartyManagmentUi : Control
     {
         UnbindAllCharacters();
     }
-	public void OnPartyNodesChanged(Godot.Collections.Array<Character> partyNodes)
+
+    public void OnPartyNodesChanged(Godot.Collections.Array<Character> partyNodes)
     {
         UnbindAllCharacters();
-        _partyNodes = partyNodes ?? new Godot.Collections.Array<Character>();
+        _party ??= new Dictionary<PartySlot, Character>();
+        _party.Clear();
 
-        foreach (var ch in _partyNodes)
+        for (int i = 0; i < partyNodes.Count && i < 4; i++)
         {
-            if (ch == null) continue;
+            Character ch = partyNodes[i];
+            if (ch == null)
+                continue;
+
+            PartySlot slot = (PartySlot)i;
+            _party[slot] = ch;
 
             ch.InventoryChanged += OnCharacterInventoryChanged;
             ch.EquipmentChanged += OnCharacterEquipmentChanged;
             ch.StatsChanged += OnCharacterStatsChanged;
-            _subscribedCharacters.Add(ch);
         }
 
-        if (_partyNodes.Count > 0)
-            SetActivePartyMember(Mathf.Clamp(_activePartyIndex, 0, _partyNodes.Count - 1));
+        if (_party.Count > 0)
+            SetActivePartyMember(PartySlot.FirstSlot);
         else
             _activeCharacter = null;
-        for( var i = 0; i < _partyNodes.Count; i++)
+
+        foreach (var kvp in _party)
         {
-            var portait = _partyNodes[i].Data.Portrait;
-            if (portait == null) continue;
-            portraitBar.SetButtonPortrait(portait, i);
+            PartySlot slot = kvp.Key;
+            Character ch = kvp.Value;
+
+            var portrait = ch.Data.Portrait;
+            if (portrait == null)
+                continue;
+
+            portraitBar.SetButtonPortrait(portrait, slot);
         }
     }
 
@@ -98,131 +119,66 @@ public partial class PartyManagmentUi : Control
         if (selection == null || selection.Count == 0)
             return;
 
-        Character bestCharacter = null;
-        int bestIndex = int.MaxValue;
-
         foreach (var node in selection)
         {
             if (node is Character character)
             {
-                int partyIndex = _partyNodes.IndexOf(character);
-                if (partyIndex >= 0 && partyIndex < bestIndex)
+                foreach (var kv in _party)
                 {
-                    bestIndex = partyIndex;
-                    bestCharacter = character;
+                    if (kv.Value == character)
+                    {
+                        SetActivePartyMember(kv.Key);
+                        break;
+                    }
                 }
             }
         }
-
-        if (bestCharacter != null)
-            SetActivePartyMember(bestCharacter);
     }
-	private void UnbindAllCharacters()
+
+    public bool TryDropOnPartyMember(PartySlot slot, DragContext drag)
     {
-        foreach (var ch in _subscribedCharacters)
+        if (!_party.TryGetValue(slot, out var character) || character == null)
+            return false;
+
+        return _partyController.TrySwapItem(drag, new CharacterDestination(character));
+    }
+    
+    private void UnbindAllCharacters()
+    {
+        foreach (var ch in _party.Values)
         {
-            if (GodotObject.IsInstanceValid(ch))
-                ch.InventoryChanged -= OnCharacterInventoryChanged;
+            if (!GodotObject.IsInstanceValid(ch))
+                continue;
+
+            ch.InventoryChanged -= OnCharacterInventoryChanged;
+            ch.EquipmentChanged -= OnCharacterEquipmentChanged;
+            ch.StatsChanged -= OnCharacterStatsChanged;
         }
 
-        _subscribedCharacters.Clear();
+        _party.Clear();
     }
-
-    public void SetActivePartyMember(int index)
+    public void SetActivePartyMember(PartySlot slot)
     {
-        if (_partyNodes == null || _partyNodes.Count == 0)
-            return;
-
-        index = Mathf.Clamp(index, 0, _partyNodes.Count - 1);
-        SetActivePartyMember(_partyNodes[index]);
-    }
-    public void SetActivePartyMember(Character character)
-    {
-        if (character == null)
-            return;
-
-        int index = _partyNodes.IndexOf(character);
-        if (index < 0)
-            return;
-
-        _activePartyIndex = index;
-        _activeCharacter = character;
-
+        _activeCharacter = _party[slot];
+        portraitBar.SetActiveButton(slot);
         inventoryUi.SetActiveCharacter(_activeCharacter);
         equipmentUi.SetActiveCharacter(_activeCharacter);
         statUi.SetActiveCharacter(_activeCharacter);
     }
-    public void HandleInventoryToEquipmentDrop(Character character, int inventoryIndex, EquipmentSlot targetSlot)
-    {
-        if (character == null) return;
 
-        var item = character.GetInvItemAtIndex(inventoryIndex);
-        if (item == null || !item.IsEquipable) return;
-        if (item.EquipSlot != targetSlot) return;
-
-        var equippedItem = character.GetEquiped(targetSlot);
-
-        character.RemoveFromInventory(inventoryIndex);
-        character.Equip(item); // or character.EquipToSlot(item, targetSlot)
-
-        if (equippedItem != null)
-            character.AddToInventory(equippedItem);
-
-        inventoryUi.RefreshInventory(character);
-        equipmentUi.SetActiveCharacter(character);
-    }
-
-    public void HandleEquipmentToInventoryDrop(Character character, int equipmentIndex, int inventoryIndex)
-    {
-        if (character == null) return;
-
-        var slot = equipmentUi.IndexToSlot(equipmentIndex);
-        var item = character.GetEquiped(slot);
-        if (item == null) return;
-
-        // var inventory = character.GetCharacterInventory();
-        var existing = character.GetInvItemAtIndex(inventoryIndex);
-
-        if (existing != null)
-        {
-            // Optional: swap inventory item with equipped item only if inventory item can equip into that slot
-            if (!existing.IsEquipable || existing.EquipSlot != slot)
-                return;
-
-            character.RemoveFromInventory(inventoryIndex);
-            character.Unequip(slot);
-            character.Equip(existing);
-            character.AddToInventory(item);
-        }
-        else
-        {
-            character.Unequip(slot);
-            character.AddToInventory(item); // if you have this method
-        }
-
-        inventoryUi.RefreshInventory(character);
-        equipmentUi.SetActiveCharacter(character);
-    }
     public void OnCharacterEquipmentChanged(Character character)
     {
         if (_activeCharacter != character) return;
-        statUi.Refresh();
+        equipmentUi.Refresh();
     }
 	public void OnCharacterInventoryChanged(Character character)
 	{
         if (_activeCharacter != character) return;
-		inventoryUi.RefreshInventory(character);
+		inventoryUi.Refresh();
 	}
     public void OnCharacterStatsChanged(Character character)
     {
         if (_activeCharacter != character) return;
         statUi.Refresh();
     }
-	// Called when the node enters the scene tree for the first time.
-
-
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
-	{
-	}
 }

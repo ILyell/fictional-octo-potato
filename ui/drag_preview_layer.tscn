@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://bn15ki1vh75g0"]
+
+[ext_resource type="Script" uid="uid://b1aicylcg40fj" path="res://ui/inventory/scripts/DragPreviewLayer.cs" id="1_fpd04"]
+
+[node name="DragPreviewLayer" type="Control" unique_id=71859841]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_fpd04")

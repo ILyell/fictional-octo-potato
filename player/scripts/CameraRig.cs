@@ -4,14 +4,16 @@ using System;
 public partial class CameraRig : Node2D
 {	
 	[Export] public Player Player;
-	[Export] public float FollowSpeed = 10f;      // higher = snappier
-    [Export] public float ZoomStep = 0.1f;
-    [Export] public float ZoomLerpSpeed = 12f;
-    [Export] public float MinZoom = 0.5f;         // smaller = zoom in
-    [Export] public float MaxZoom = 2.5f;         // larger = zoom out
+	[Export] public float FollowSpeed = 10f;
+	[Export] public float ZoomStep = 0.1f;
+	[Export] public float ZoomLerpSpeed = 12f;
+	[Export] public float MinZoom = 0.5f;
+	[Export] public float MaxZoom = 2.5f;
+	[Export] public float PanSpeed = 500f;
 	[Export] public Camera2D Cam;
-	private float _zoomTarget = 1f;
 
+	private float _zoomTarget = 1f;
+	private bool _manualPan = false;
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
@@ -31,14 +33,28 @@ public partial class CameraRig : Node2D
 	public override void _Process(double delta)
 	{
 		float dt = (float)delta;
-		// if (Player != null)
-		// {
-		// 	Vector2 desired = Player.GlobalPosition;
-		// 	GlobalPosition = GlobalPosition.Lerp(desired, 1f - Mathf.Exp(-FollowSpeed * dt));
-		// }
+		Vector2 input = Input.GetVector(
+			"camera_left",
+			"camera_right",
+			"camera_up",
+			"camera_down"
+		); 
+		if (input != Vector2.Zero)
+		{
+			_manualPan = true;
+			GlobalPosition += input * PanSpeed * dt;
+		}
+		else if (!_manualPan)
+		{
+			Vector2 desired = this.GlobalPosition;
+			GlobalPosition = GlobalPosition.Lerp(
+				desired,
+				1f - Mathf.Exp(-FollowSpeed * dt)
+			);
+		}
 
 		float z = Cam.Zoom.X;
 		z = Mathf.Lerp(z, _zoomTarget, 1f - Mathf.Exp(-ZoomLerpSpeed * dt));
-		Cam.Zoom = new Vector2(z,z);
+		Cam.Zoom = new Vector2(z, z);
 	}
 }
