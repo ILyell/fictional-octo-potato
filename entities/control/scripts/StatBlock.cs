@@ -10,6 +10,7 @@ public enum StatType
     AttackSpeed,
     Reach,
     Weight,
+    Initiative
 }
 public enum StatModType
 {

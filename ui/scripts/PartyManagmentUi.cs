@@ -11,65 +11,56 @@ public partial class PartyManagmentUi : Control
     [Export] public EquipmentUi equipmentUi;
     [Export] public StatUi statUi;
 	private Dictionary<PartySlot, Character> _party = new();
-
     public Character GetActiveCharacter() => _activeCharacter;
 	private Character _activeCharacter;
-    [Export] public PartyController _partyController;
-    private bool isOpen = false;
+    private PartyController _partyController;
+    private SelectionController _selectionController;
+    private bool _isOpen = false;
+    public void SetPartyController(PartyController partyController) => _partyController = partyController;
+    public void SetSelectionController(SelectionController selectionController) => _selectionController = selectionController;
+
 	public override void _Ready()
 	{
-        if (_partyController == null)
-        {
-            GD.PushError("PartyController not found at /root/world/PartyController");
-            return;
-        }
-        var selectionController = GetNodeOrNull<SelectionController>("/root/world/SelectionController");
-        if (selectionController == null)
-        {
-            GD.PushError("SelectionController not found at /root/world/SelectionController");
-            return;
-        }
+
+	}
+    public void Setup()
+    {
         _partyController.PartyNodesChangedEventHandler += OnPartyNodesChanged;
-        selectionController.SelectionChangedEventHandler += OnSelectionChanged;
+        _selectionController.SelectionChangedEventHandler += OnSelectionChanged;
         
         equipmentUi.EventTryMoveItem += TryMoveItem;
         inventoryUi.EventTryMoveItem += TryMoveItem;
         OnPartyNodesChanged(_partyController.GetActiveCharacters());
         Close();
-	}
-
+    }
     public void TryMoveItem(DragContext dragContext, ItemDestination destination)
     {
         _activeCharacter.TryMoveItem(dragContext, destination);
     }
 
-    public override void _Input(InputEvent @event)
+    public void ToggleVisibilty()
     {
-        if (@event.IsActionPressed("inv"))
-		{
-			if (isOpen)
-			{
-				Close();
-			}
-			else
-			{
-				Open();
-			}
-		}
+        if (_isOpen)
+        {
+            Close();
+        }
+        else
+        {
+            Open();
+        }
     }
-
     private void Close()
 	{
 		GetTree().Paused = false;
 		Visible = false;
-		isOpen = false;
+		_isOpen = false;
 	}
 
 	private void Open()
 	{
 		GetTree().Paused = true;
 		Visible = true;
-		isOpen = true;
+		_isOpen = true;
 	}
 	public override void _ExitTree()
     {

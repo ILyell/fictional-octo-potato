@@ -5,6 +5,7 @@ public partial class TestLevel : Node2D
 {
 	[Export] public TileMapLayer _groundLayer;
 	[Export] public GridLevel _gridLevel;
+    [Export] public CameraRig Camera;
 
 	public TileMapLayer GetGroundLayer() => _groundLayer;
 	public GridLevel GetGridLevel() => _gridLevel;
@@ -13,6 +14,7 @@ public partial class TestLevel : Node2D
 	{
 		if (_groundLayer == null) GD.PushError("Level missing ground layer");
 		if (_gridLevel == null) GD.PushError("Level missing grid");
+		_gridLevel.Camera = Camera;
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.

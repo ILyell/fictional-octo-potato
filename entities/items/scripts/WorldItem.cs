@@ -4,128 +4,239 @@ using System.Threading.Tasks;
 
 public partial class WorldItem : Node2D, IInteractable
 {
-	[Export] public Interactable Interactable;
-	[Export] public AnimatedSprite2D WorldAnimation;
-	[Export] public Color HoverOutlineColor = Colors.White;
-	[Export] public Area2D HoverArea;
-	[Export] CollisionShape2D InteractArea;
-	[Export] public float HoverOutlineThickness = 2.0f;
-	[Export] public ItemData Data;
+    [Export] public Interactable Interactable;
+    [Export] public AnimatedSprite2D WorldAnimation;
+    [Export] public Color HoverOutlineColor = Colors.White;
+    [Export] public Area2D HoverArea;
+    [Export] CollisionShape2D InteractArea;
+    [Export] public float HoverOutlineThickness = 2.0f;
+    [Export] public ItemData Data;
 
-	private ShaderMaterial _mat;
-	// Called when the node enters the scene tree for the first time.
-	public override void _Ready()
-	{
-		ApplyData();
-		UpdateCollisionFromSprite();
+    private ShaderMaterial _mat;
 
-		if (HoverArea == null)
+    public override void _Ready()
+    {
+        LogService.Log(LogLevel.Info, $"WorldItem _Ready start: {Name}", "WorldItem");
+
+        ApplyData();
+        UpdateCollisionFromSprite();
+
+        if (HoverArea == null)
         {
-            GD.PushError("HoverArea not assigned on WorldItem.");
+            LogService.Log(LogLevel.Error, "HoverArea not assigned on WorldItem", "WorldItem");
             return;
         }
+
         if (WorldAnimation == null)
         {
-            GD.PushError("HighlightTarget not assigned on WorldItem.");
+            LogService.Log(LogLevel.Error, "WorldAnimation not assigned on WorldItem", "WorldItem");
             return;
         }
 
-        // Required for mouse enter/exit to fire from Area2D
         HoverArea.InputPickable = true;
 
-        // IMPORTANT: make the material unique per instance
         if (WorldAnimation.Material != null)
+        {
             WorldAnimation.Material = (Material)WorldAnimation.Material.Duplicate();
+            LogService.Log(LogLevel.Debug, "Duplicated WorldAnimation material for instance safety", "WorldItem");
+        }
 
         _mat = WorldAnimation.Material as ShaderMaterial;
         if (_mat == null)
         {
-            GD.PushError("HighlightTarget.Material is not a ShaderMaterial.");
+            LogService.Log(LogLevel.Error, "WorldAnimation.Material is not a ShaderMaterial", "WorldItem");
             return;
         }
 
-        // Start off
         _mat.SetShaderParameter("enabled", false);
         _mat.SetShaderParameter("outline_color", HoverOutlineColor);
         _mat.SetShaderParameter("thickness", HoverOutlineThickness);
 
-        // Hook hover signals
+        LogService.Log(
+            LogLevel.Debug,
+            $"Initialized hover outline. color={HoverOutlineColor}, thickness={HoverOutlineThickness}",
+            "WorldItem");
+
         HoverArea.MouseEntered += OnMouseEntered;
         HoverArea.MouseExited += OnMouseExited;
-	}
 
-	private void OnMouseEntered()
+        LogService.Log(LogLevel.Debug, "Connected hover signals", "WorldItem");
+
+        LogService.Log(LogLevel.Info, $"WorldItem _Ready complete: {Name}", "WorldItem");
+    }
+
+    private void OnMouseEntered()
     {
         _mat?.SetShaderParameter("enabled", true);
+
+        LogService.Log(LogLevel.Debug, $"Hover enter on item: {Data?.Name}", "WorldItem");
     }
 
     private void OnMouseExited()
     {
         _mat?.SetShaderParameter("enabled", false);
+
+        LogService.Log(LogLevel.Debug, $"Hover exit on item: {Data?.Name}", "WorldItem");
     }
 
-	public string GetContextLabel() => Data.Name;
+    public string GetContextLabel()
+    {
+        LogService.Log(LogLevel.Debug, $"GetContextLabel called for {Data?.Name}", "WorldItem");
+        return Data.Name;
+    }
 
     public bool CanInteract(Character actor)
-        => actor.GlobalPosition.DistanceTo(GlobalPosition) < 32f;
+    {
+        if (actor == null)
+        {
+            LogService.Log(LogLevel.Warning, "CanInteract called with null actor", "WorldItem");
+            return false;
+        }
+
+        float dist = actor.GlobalPosition.DistanceTo(GlobalPosition);
+        bool result = dist < 32f;
+
+        LogService.Log(
+            LogLevel.Debug,
+            $"CanInteract actor={actor.Name}, distance={dist}, result={result}",
+            "WorldItem");
+
+        return result;
+    }
 
     public void Interact(Character character)
     {
-		if (character == null || Data == null)
-			return;
+        if (character == null || Data == null)
+        {
+            LogService.Log(
+                LogLevel.Warning,
+                $"Interact failed. characterNull={character == null}, dataNull={Data == null}",
+                "WorldItem");
+            return;
+        }
 
-		var drag = new DragContext
-		{
-			SourceType = DragSourceType.World,
-			WorldItem = this,
-			Item = new InventoryItem
-			{
-				Item = Data
-			}
-		};
+        LogService.Log(
+            LogLevel.Info,
+            $"Interact attempt. character={character.Name}, item={Data.Name}",
+            "WorldItem");
 
-		bool moved = character.TryMoveItem(drag, new AutoInventoryDestination());
-		if (moved)
-			QueueFree();
+        var drag = new DragContext
+        {
+            SourceType = DragSourceType.World,
+            WorldItem = this,
+            Item = new InventoryItem
+            {
+                Item = Data
+            }
+        };
+
+        bool moved = character.TryMoveItem(drag, new AutoInventoryDestination());
+
+        if (moved)
+        {
+            LogService.Log(
+                LogLevel.Info,
+                $"Item picked up successfully. character={character.Name}, item={Data.Name}",
+                "WorldItem");
+
+            QueueFree();
+        }
+        else
+        {
+            LogService.Log(
+                LogLevel.Warning,
+                $"Pickup failed. character={character.Name}, item={Data.Name}",
+                "WorldItem");
+        }
     }
 
-    public Vector2 GetWorldPosition() => GlobalPosition;
+    public Vector2 GetWorldPosition()
+    {
+        LogService.Log(LogLevel.Debug, $"GetWorldPosition called for item={Data?.Name}", "WorldItem");
+        return GlobalPosition;
+    }
 
-	public void SetData(ItemData data)
-	{
-		Data = data;
-		if (IsNodeReady()) ApplyData();
-	}
-	
-	private void UpdateCollisionFromSprite()
-	{
-		if (WorldAnimation.SpriteFrames == null)
-			return;
+    public void SetData(ItemData data)
+    {
+        Data = data;
 
-		var texture = WorldAnimation.SpriteFrames
-			.GetFrameTexture(WorldAnimation.Animation, WorldAnimation.Frame);
+        LogService.Log(
+            LogLevel.Debug,
+            $"SetData called. item={Data?.Name}",
+            "WorldItem");
 
-		if (texture == null)
-			return;
+        if (IsNodeReady())
+            ApplyData();
+    }
 
-		Vector2 size = texture.GetSize();
+    private void UpdateCollisionFromSprite()
+    {
+        if (WorldAnimation == null)
+        {
+            LogService.Log(LogLevel.Warning, "UpdateCollisionFromSprite skipped because WorldAnimation is null", "WorldItem");
+            return;
+        }
 
-		var rect = new RectangleShape2D();
-		rect.Size = size;
+        if (WorldAnimation.SpriteFrames == null)
+        {
+            LogService.Log(LogLevel.Warning, "UpdateCollisionFromSprite skipped because SpriteFrames is null", "WorldItem");
+            return;
+        }
 
-		InteractArea.Shape = rect;
+        var texture = WorldAnimation.SpriteFrames
+            .GetFrameTexture(WorldAnimation.Animation, WorldAnimation.Frame);
 
-		// Center it
-		InteractArea.Position = Vector2.Zero;
-	}
-	private void ApplyData()
-	{
-		if (Data == null) return;
-		WorldAnimation.SpriteFrames = Data.WorldAnimation;
-		WorldAnimation.Play("default");
-	}
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
-	{
-	}
+        if (texture == null)
+        {
+            LogService.Log(LogLevel.Warning, $"UpdateCollisionFromSprite could not resolve frame texture", "WorldItem");
+            return;
+        }
+
+        Vector2 size = texture.GetSize();
+
+        var rect = new RectangleShape2D();
+        rect.Size = size;
+
+        if (InteractArea != null)
+        {
+            InteractArea.Shape = rect;
+            InteractArea.Position = Vector2.Zero;
+
+            LogService.Log(
+                LogLevel.Debug,
+                $"Updated collision shape from sprite. size={size}",
+                "WorldItem");
+        }
+        else
+        {
+            LogService.Log(LogLevel.Warning, "InteractArea is null while updating collision", "WorldItem");
+        }
+    }
+
+    private void ApplyData()
+    {
+        if (Data == null)
+        {
+            LogService.Log(LogLevel.Warning, "ApplyData skipped because Data is null", "WorldItem");
+            return;
+        }
+
+        if (WorldAnimation == null)
+        {
+            LogService.Log(LogLevel.Warning, "ApplyData skipped because WorldAnimation is null", "WorldItem");
+            return;
+        }
+
+        WorldAnimation.SpriteFrames = Data.WorldAnimation;
+        WorldAnimation.Play("default");
+
+        LogService.Log(
+            LogLevel.Debug,
+            $"Applied item data. animationFramesAssigned={Data.WorldAnimation != null}",
+            "WorldItem");
+    }
+
+    public override void _Process(double delta)
+    {
+    }
 }

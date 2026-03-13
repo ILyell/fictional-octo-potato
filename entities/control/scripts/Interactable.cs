@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Diagnostics;
 using System.Threading.Tasks;
 
 public partial class Interactable : Area2D
@@ -22,7 +23,7 @@ public partial class Interactable : Area2D
 	public virtual async Task Interact(Node character)
 	{
 		if (!IsInteractable) return;
-		GD.Print($"Interacting with {InteractName}");
+		LogService.Log(LogLevel.Debug, $"Character {character.Name} interacting with {InteractName}", "Interactable" );
 		if (OnInteractAsync != null) await OnInteractAsync(character);
 	}
 }

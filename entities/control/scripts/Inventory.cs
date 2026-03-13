@@ -58,9 +58,4 @@ public partial class Inventory : Resource
         var outItem = Items.First(i => i.Id == item.Id);
         return outItem;
     }
-
-    // public void AddAtIndex(ItemData item,int index)
-    // {
-    //     Items[index] = item;
-    // }
 }

@@ -9,7 +9,7 @@ public abstract partial class GameComponent : Node
         Host = FindHostUpTree();
         if (Host == null)
         {
-            GD.PushError($"{GetType().Name} requires a parent that implements IComponentHost.");
+            LogService.Log(LogLevel.Error, $"{GetType().Name} requires a parent that implements IComponentHost.", "GameComponent");
             return;
         }
         Host.Register(this);

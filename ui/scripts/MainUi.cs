@@ -6,15 +6,40 @@ using Godot.Collections;
 
 public partial class MainUi : Control
 {
-	[Export] public InventoryUi inventoryUi;
+    [Export] public PartyController PartyController;
+	[Export] public PartyManagmentUi partyUI;
+	[Export] public Hud HUD;
+	[Export] public CombatController combatController;
+	[Export] public SelectionController selectionController;
 	private Array<Character> activeCharacters;
 	private Character selectedCharacter;
 	private int MaxPartySize = 4;
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
+		MouseFilter = MouseFilterEnum.Ignore;
+		partyUI.SetPartyController(PartyController);
+		partyUI.SetSelectionController(selectionController);
+		partyUI.Setup();
+		HUD.EventCombatToggled += ToggleCombat;
+		HUD.EventEndCharacterTurn += EndCharacterTurn;
 	}
+	    public override void _Input(InputEvent @event)
+    {
+        if (@event.IsActionPressed("inv"))
+		{
+			partyUI.ToggleVisibilty();
+		}
+    }
 
+	public void EndCharacterTurn(bool turn)
+	{
+		
+	}
+	public void ToggleCombat(bool toggle)
+	{
+		combatController.ToggleCombat(toggle);
+	}
 	public void UpdateCharacters(Array<Character> character)
 	{
 		activeCharacters = character;

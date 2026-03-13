@@ -1,0 +1,73 @@
+[gd_scene format=3 uid="uid://cmnt3j30cfsxv"]
+
+[ext_resource type="Script" uid="uid://blchxlchoxkk6" path="res://ui/scripts/Hud.cs" id="1_276te"]
+[ext_resource type="Texture2D" uid="uid://c7hyddm8bbq6y" path="res://ui/inventory/art/ui_big_pieces_extra.png" id="1_rbyyf"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_276te"]
+atlas = ExtResource("1_rbyyf")
+region = Rect2(634, 24, 122, 26)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_546lt"]
+atlas = ExtResource("1_rbyyf")
+region = Rect2(634, 84, 122, 26)
+
+[sub_resource type="LabelSettings" id="LabelSettings_7ihmi"]
+font_size = 13
+font_color = Color(0, 0, 0, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_en2x2"]
+atlas = ExtResource("1_rbyyf")
+region = Rect2(634, 24, 122, 26)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1v5rv"]
+atlas = ExtResource("1_rbyyf")
+region = Rect2(634, 84, 122, 26)
+
+[sub_resource type="LabelSettings" id="LabelSettings_q43x7"]
+font_size = 13
+font_color = Color(0, 0, 0, 1)
+
+[node name="HUD" type="Control" unique_id=604297822 node_paths=PackedStringArray("CombatToggle", "EndTurn")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_276te")
+CombatToggle = NodePath("ToggleCombatButton")
+EndTurn = NodePath("EndTurnButton")
+
+[node name="ToggleCombatButton" type="TextureButton" parent="." unique_id=1500818853]
+layout_mode = 0
+offset_top = 29.0
+offset_right = 122.0
+offset_bottom = 69.0
+toggle_mode = true
+texture_normal = SubResource("AtlasTexture_276te")
+texture_pressed = SubResource("AtlasTexture_546lt")
+
+[node name="CombatToggleLabel" type="Label" parent="ToggleCombatButton" unique_id=1034922651]
+layout_mode = 0
+offset_left = 13.0
+offset_top = 3.0
+offset_right = 129.0
+offset_bottom = 26.0
+text = "Toggle Combat"
+label_settings = SubResource("LabelSettings_7ihmi")
+
+[node name="EndTurnButton" type="TextureButton" parent="." unique_id=1023141973]
+layout_mode = 0
+offset_right = 122.0
+offset_bottom = 40.0
+texture_normal = SubResource("AtlasTexture_en2x2")
+texture_pressed = SubResource("AtlasTexture_1v5rv")
+
+[node name="EndTurnLabel" type="Label" parent="EndTurnButton" unique_id=1653179535]
+layout_mode = 0
+offset_left = 31.0
+offset_top = 3.0
+offset_right = 88.0
+offset_bottom = 26.0
+text = "End Turn"
+label_settings = SubResource("LabelSettings_q43x7")
