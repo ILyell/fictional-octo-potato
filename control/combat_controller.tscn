@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://diclxb6riewk2"]
+
+[ext_resource type="Script" uid="uid://bxr27wxkdjagw" path="res://control/scripts/CombatController.cs" id="1_wyela"]
+
+[node name="CombatController" type="Node" unique_id=557969621]
+script = ExtResource("1_wyela")

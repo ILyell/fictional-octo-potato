@@ -10,9 +10,10 @@
 [ext_resource type="PackedScene" uid="uid://mrjk3tpgyllh" path="res://ui/pause_menu.tscn" id="8_v4x0c"]
 [ext_resource type="PackedScene" uid="uid://dx6s12nmvc8em" path="res://control/world_item_spawner.tscn" id="10_jj3yj"]
 [ext_resource type="PackedScene" uid="uid://cvijt0ystpry8" path="res://entities/items/item.tscn" id="12_6eyrp"]
+[ext_resource type="PackedScene" uid="uid://cj23dbfdfkjde" path="res://ui/main_ui.tscn" id="13_0ddd3"]
 [ext_resource type="Resource" uid="uid://dil2fxrlmmmxj" path="res://resources/items/wrench.tres" id="13_yhywr"]
 [ext_resource type="PackedScene" uid="uid://ba0b0w3f8jo0d" path="res://control/selection_controller.tscn" id="14_r2yg6"]
-[ext_resource type="PackedScene" uid="uid://cjhmkwku3t530" path="res://ui/party_managment_ui.tscn" id="15_0ddd3"]
+[ext_resource type="PackedScene" uid="uid://diclxb6riewk2" path="res://control/combat_controller.tscn" id="15_otgj0"]
 [ext_resource type="PackedScene" uid="uid://vtbmy2dxmxna" path="res://test_level.tscn" id="15_tssog"]
 
 [sub_resource type="Resource" id="Resource_s07ge"]
@@ -22,17 +23,15 @@ metadata/_custom_type_script = "uid://ckju0q7cp5lkf"
 
 [node name="world" type="Node" unique_id=837520987 groups=["world"]]
 
+[node name="SelectionController" parent="." unique_id=59000759 instance=ExtResource("14_r2yg6")]
+
+[node name="CombatController" parent="." unique_id=557969621 node_paths=PackedStringArray("PartyController", "Level") instance=ExtResource("15_otgj0")]
+PartyController = NodePath("../PartyController")
+Level = NodePath("../TestLevel")
+
 [node name="PartyController" parent="." unique_id=379396206 node_paths=PackedStringArray("Player") instance=ExtResource("1_0ddd3")]
 Player = NodePath("../Player")
 PartyData = SubResource("Resource_s07ge")
-
-[node name="Player" parent="." unique_id=247285055 node_paths=PackedStringArray("PartyController") instance=ExtResource("6_pgmx0")]
-PartyController = NodePath("../PartyController")
-
-[node name="CameraRig" parent="." unique_id=365763084 instance=ExtResource("7_cqy64")]
-position = Vector2(183, 90)
-
-[node name="PauseMenu" parent="." unique_id=1289059473 instance=ExtResource("8_v4x0c")]
 
 [node name="WorldItemSpawner" parent="." unique_id=1978971055 node_paths=PackedStringArray("WorldItemContainer") groups=["world_item_spawner"] instance=ExtResource("10_jj3yj")]
 WorldItemContainer = NodePath("../WorldItemContainer")
@@ -43,11 +42,20 @@ WorldItemContainer = NodePath("../WorldItemContainer")
 position = Vector2(295, 95)
 Data = ExtResource("13_yhywr")
 
-[node name="SelectionController" parent="." unique_id=59000759 instance=ExtResource("14_r2yg6")]
+[node name="Player" parent="." unique_id=247285055 node_paths=PackedStringArray("PartyController") instance=ExtResource("6_pgmx0")]
+PartyController = NodePath("../PartyController")
+
+[node name="CameraRig" parent="." unique_id=365763084 instance=ExtResource("7_cqy64")]
+position = Vector2(183, 90)
+
+[node name="PauseMenu" parent="." unique_id=1289059473 instance=ExtResource("8_v4x0c")]
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1172698575]
 
-[node name="PartyManagmentUI" parent="CanvasLayer" unique_id=2046312929 node_paths=PackedStringArray("_partyController") instance=ExtResource("15_0ddd3")]
-_partyController = NodePath("../../PartyController")
+[node name="MainUI" parent="CanvasLayer" unique_id=1748522210 node_paths=PackedStringArray("PartyController", "combatController", "selectionController") instance=ExtResource("13_0ddd3")]
+PartyController = NodePath("../../PartyController")
+combatController = NodePath("../../CombatController")
+selectionController = NodePath("../../SelectionController")
 
-[node name="TestLevel" parent="." unique_id=1461769932 groups=["Level"] instance=ExtResource("15_tssog")]
+[node name="TestLevel" parent="." unique_id=1461769932 node_paths=PackedStringArray("Camera") groups=["Level"] instance=ExtResource("15_tssog")]
+Camera = NodePath("../CameraRig")

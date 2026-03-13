@@ -3,105 +3,223 @@ using System;
 
 public partial class Player : Node
 {
-	[Export] PartyController PartyController;
-	public override void _UnhandledInput(InputEvent @event)
-	{
-		if (@event is InputEventMouseButton mb &&
-			mb.Pressed && mb.ButtonIndex == MouseButton.Left)
-		{
-			var mouse = GetViewport().GetMousePosition();
-			var clicked = FindSelectableUnderMouse(mouse);
-			var additive = Input.IsKeyPressed(Key.Shift);
+    [Export] PartyController PartyController;
 
-			var sel = GetNodeOrNull<SelectionController>("/root/world/SelectionManager");
-			if (sel == null) return;
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (@event is InputEventMouseButton mb &&
+            mb.Pressed && mb.ButtonIndex == MouseButton.Left)
+        {
+            var mouse = GetViewport().GetMousePosition();
+            var clicked = FindSelectableUnderMouse(mouse);
+            var additive = Input.IsKeyPressed(Key.Shift);
 
-			if (clicked != null) sel.Select(clicked.Owner, additive);
-			if (clicked == null) sel.Clear();
-			else sel.Clear();
-		}
-	}
-	
-	public override void _Input(InputEvent @event)
-	{
-		if (@event is InputEventMouseButton mouseEvent &&
-			mouseEvent.ButtonIndex == MouseButton.Right &&
-			mouseEvent.Pressed)
-		{
-			var mouse = GetViewport().GetMousePosition();
-			var clicked = FindSelectableUnderMouse(mouse);
-			if (clicked is IInteractable interactable)
-			{
-				PartyController.InteractSelected(interactable);
-			}
-			else
-			{
-				Vector2 mouseGlobal = GetViewport().GetCanvasTransform().AffineInverse()
-					* mouseEvent.Position;
-				IssueMoveCommand(mouseGlobal);
-			}
-		}
-	}
+            LogService.Log(
+                LogLevel.Debug,
+                $"Left click detected. mouse={mouse}, clicked={clicked?.Name}, additive={additive}",
+                "Player");
 
-	private void IssueMoveCommand(Vector2 worldPos)
-	{
-		var party = GetNode<PartyController>("/root/world/PartyController");
-		party.MoveSelected(worldPos);
-	}
-	private Node FindSelectableUnderMouse(Vector2 screenPosition)
-	{
+            var sel = GetNodeOrNull<SelectionController>("/root/world/SelectionController");
+            if (sel == null)
+            {
+                LogService.Log(LogLevel.Warning, "SelectionController not found at /root/world/SelectionManager", "Player");
+                return;
+            }
 
-		Vector2 worldPos = GetViewport().GetCanvasTransform().AffineInverse() * screenPosition;
-		var space = GetViewport().World2D.DirectSpaceState;
+            if (clicked != null)
+            {
+                var target = clicked.Owner ?? clicked;
 
-		uint selectableMask = 1u << 3;   
-		uint interactableMask = 1u << 2; 
+                LogService.Log(
+                    LogLevel.Info,
+                    $"Selecting node={target.Name}, additive={additive}",
+                    "Player");
 
-		var query = new PhysicsPointQueryParameters2D
-		{
-			Position = worldPos,
-			CollideWithAreas = true,
-			CollideWithBodies = true,
-			CollisionMask = selectableMask | interactableMask,
-		};
+                sel.Select(target, additive);
+            }
+            else
+            {
+                LogService.Log(LogLevel.Info, "Clearing selection from left click on empty space", "Player");
+                sel.Clear();
+            }
+        }
+    }
 
-		var results = space.IntersectPoint(query, maxResults: 16);
-		IInteractable bestInteractable = null;
+    public override void _Input(InputEvent @event)
+    {
+        if (@event is InputEventMouseButton mouseEvent &&
+            mouseEvent.ButtonIndex == MouseButton.Right &&
+            mouseEvent.Pressed)
+        {
+            var mouse = GetViewport().GetMousePosition();
+            var clicked = FindSelectableUnderMouse(mouse);
 
-		foreach (var hit in results)
-		{
-			var collider = hit["collider"].As<Node>();
+            LogService.Log(
+                LogLevel.Debug,
+                $"Right click detected. mouse={mouse}, clicked={clicked?.Name}",
+                "Player");
 
-			// If collider IS the CharacterBody2D:
-			if (collider is Character character)
-				return character;
+            if (clicked is IInteractable interactable)
+            {
+                if (PartyController == null)
+                {
+                    LogService.Log(LogLevel.Error, "PartyController export is null during interact command", "Player");
+                    return;
+                }
 
-			if (collider is SelectionArea area)
-				return area.Owner;
+                LogService.Log(
+                    LogLevel.Info,
+                    $"Issuing interact command against target={clicked.Name}",
+                    "Player");
 
-			// If collider is an Area2D under the Character:
-			var parentCharacter = collider.GetParentOrNull<Character>();
-			if (parentCharacter != null)
-				return parentCharacter;
+                PartyController.InteractSelected(interactable);
+            }
+            else
+            {
+                Vector2 mouseGlobal = GetViewport().GetCanvasTransform().AffineInverse()
+                    * mouseEvent.Position;
 
-			// Otherwise climb to find Character somewhere above
-			for (var n = collider; n != null; n = n.GetParent())
-			{
-				if (n is IInteractable interactable)
-					bestInteractable ??= interactable;
-			}
-		}
+                LogService.Log(
+                    LogLevel.Info,
+                    $"Issuing move command to {mouseGlobal}",
+                    "Player");
 
-		return bestInteractable as Node;
-	}
+                IssueMoveCommand(mouseGlobal);
+            }
+        }
+    }
 
-	// Called when the node enters the scene tree for the first time.
-	public override void _Ready()
-	{
-	}
+    private void IssueMoveCommand(Vector2 worldPos)
+    {
+        var party = GetNodeOrNull<PartyController>("/root/world/PartyController");
+        if (party == null)
+        {
+            LogService.Log(
+                LogLevel.Error,
+                $"IssueMoveCommand failed. PartyController not found at /root/world/PartyController. worldPos={worldPos}",
+                "Player");
+            return;
+        }
 
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
-	{
-	}
+        LogService.Log(
+            LogLevel.Debug,
+            $"Forwarding move command to PartyController. worldPos={worldPos}",
+            "Player");
+
+        party.MoveSelected(worldPos);
+    }
+
+    private Node FindSelectableUnderMouse(Vector2 screenPosition)
+    {
+        Vector2 worldPos = GetViewport().GetCanvasTransform().AffineInverse() * screenPosition;
+        var space = GetViewport().World2D.DirectSpaceState;
+
+        uint selectableMask = 1u << 3;
+        uint interactableMask = 1u << 2;
+
+        var query = new PhysicsPointQueryParameters2D
+        {
+            Position = worldPos,
+            CollideWithAreas = true,
+            CollideWithBodies = true,
+            CollisionMask = selectableMask | interactableMask,
+        };
+
+        var results = space.IntersectPoint(query, maxResults: 16);
+        IInteractable bestInteractable = null;
+
+        LogService.Log(
+            LogLevel.Debug,
+            $"FindSelectableUnderMouse screen={screenPosition}, world={worldPos}, hits={results.Count}",
+            "Player");
+
+        foreach (var hit in results)
+        {
+            var collider = hit["collider"].As<Node>();
+            if (collider == null)
+            {
+                LogService.Log(LogLevel.Warning, "IntersectPoint returned a hit with null collider", "Player");
+                continue;
+            }
+
+            LogService.Log(
+                LogLevel.Debug,
+                $"Inspecting collider={collider.Name}, type={collider.GetType().Name}",
+                "Player");
+
+            if (collider is Character character)
+            {
+                LogService.Log(
+                    LogLevel.Debug,
+                    $"FindSelectableUnderMouse resolved Character directly: {character.Name}",
+                    "Player");
+                return character;
+            }
+
+            if (collider is SelectionArea area)
+            {
+                var owner = area.Owner as Node;
+
+                LogService.Log(
+                    LogLevel.Debug,
+                    $"FindSelectableUnderMouse resolved SelectionArea owner: {owner?.Name}",
+                    "Player");
+
+                return owner;
+            }
+
+            var parentCharacter = collider.GetParentOrNull<Character>();
+            if (parentCharacter != null)
+            {
+                LogService.Log(
+                    LogLevel.Debug,
+                    $"FindSelectableUnderMouse resolved parent Character: {parentCharacter.Name}",
+                    "Player");
+
+                return parentCharacter;
+            }
+
+            for (var n = collider; n != null; n = n.GetParent())
+            {
+                if (n is IInteractable interactable)
+                {
+                    bestInteractable ??= interactable;
+
+                    LogService.Log(
+                        LogLevel.Debug,
+                        $"FindSelectableUnderMouse found interactable candidate: {(n as Node)?.Name}",
+                        "Player");
+                }
+            }
+        }
+
+        var result = bestInteractable as Node;
+
+        LogService.Log(
+            LogLevel.Debug,
+            $"FindSelectableUnderMouse returning {result?.Name ?? "null"}",
+            "Player");
+
+        return result;
+    }
+
+    public override void _Ready()
+    {
+        LogService.Log(LogLevel.Info, $"Player _Ready start: {Name}", "Player");
+
+        if (PartyController == null)
+        {
+            LogService.Log(LogLevel.Warning, "PartyController export is null", "Player");
+        }
+        else
+        {
+            LogService.Log(LogLevel.Debug, $"Resolved PartyController export: {PartyController.Name}", "Player");
+        }
+
+        LogService.Log(LogLevel.Info, $"Player _Ready complete: {Name}", "Player");
+    }
+
+    public override void _Process(double delta)
+    {
+    }
 }
