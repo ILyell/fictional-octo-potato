@@ -14,7 +14,7 @@ public partial class TestLevel : Node2D
 	{
 		if (_groundLayer == null) GD.PushError("Level missing ground layer");
 		if (_gridLevel == null) GD.PushError("Level missing grid");
-		_gridLevel.Camera = Camera;
+		// _gridLevel.Camera = Camera;
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.

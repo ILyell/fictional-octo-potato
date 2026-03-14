@@ -13,8 +13,8 @@
 [ext_resource type="PackedScene" uid="uid://cj23dbfdfkjde" path="res://ui/main_ui.tscn" id="13_0ddd3"]
 [ext_resource type="Resource" uid="uid://dil2fxrlmmmxj" path="res://resources/items/wrench.tres" id="13_yhywr"]
 [ext_resource type="PackedScene" uid="uid://ba0b0w3f8jo0d" path="res://control/selection_controller.tscn" id="14_r2yg6"]
+[ext_resource type="PackedScene" uid="uid://c83wmgq5p7l8x" path="res://grid_level.tscn" id="15_0ddd3"]
 [ext_resource type="PackedScene" uid="uid://diclxb6riewk2" path="res://control/combat_controller.tscn" id="15_otgj0"]
-[ext_resource type="PackedScene" uid="uid://vtbmy2dxmxna" path="res://test_level.tscn" id="15_tssog"]
 
 [sub_resource type="Resource" id="Resource_s07ge"]
 script = ExtResource("5_0hprm")
@@ -25,22 +25,19 @@ metadata/_custom_type_script = "uid://ckju0q7cp5lkf"
 
 [node name="SelectionController" parent="." unique_id=59000759 instance=ExtResource("14_r2yg6")]
 
-[node name="CombatController" parent="." unique_id=557969621 node_paths=PackedStringArray("PartyController", "Level") instance=ExtResource("15_otgj0")]
+[node name="CombatController" parent="." unique_id=557969621 node_paths=PackedStringArray("PartyController", "Level", "SelectionController", "_camera") instance=ExtResource("15_otgj0")]
 PartyController = NodePath("../PartyController")
-Level = NodePath("../TestLevel")
+Level = NodePath("../GridLevel")
+SelectionController = NodePath("../SelectionController")
+_camera = NodePath("../CameraRig")
 
-[node name="PartyController" parent="." unique_id=379396206 node_paths=PackedStringArray("Player") instance=ExtResource("1_0ddd3")]
+[node name="PartyController" parent="." unique_id=379396206 node_paths=PackedStringArray("Player", "selectionController") instance=ExtResource("1_0ddd3")]
 Player = NodePath("../Player")
 PartyData = SubResource("Resource_s07ge")
+selectionController = NodePath("../SelectionController")
 
 [node name="WorldItemSpawner" parent="." unique_id=1978971055 node_paths=PackedStringArray("WorldItemContainer") groups=["world_item_spawner"] instance=ExtResource("10_jj3yj")]
 WorldItemContainer = NodePath("../WorldItemContainer")
-
-[node name="WorldItemContainer" type="Node" parent="." unique_id=87539355]
-
-[node name="Wrench" parent="WorldItemContainer" unique_id=982149949 instance=ExtResource("12_6eyrp")]
-position = Vector2(295, 95)
-Data = ExtResource("13_yhywr")
 
 [node name="Player" parent="." unique_id=247285055 node_paths=PackedStringArray("PartyController") instance=ExtResource("6_pgmx0")]
 PartyController = NodePath("../PartyController")
@@ -48,14 +45,22 @@ PartyController = NodePath("../PartyController")
 [node name="CameraRig" parent="." unique_id=365763084 instance=ExtResource("7_cqy64")]
 position = Vector2(183, 90)
 
+[node name="GridLevel" parent="." unique_id=826859440 node_paths=PackedStringArray("CameraRig") groups=["Level"] instance=ExtResource("15_0ddd3")]
+CameraRig = NodePath("../CameraRig")
+
 [node name="PauseMenu" parent="." unique_id=1289059473 instance=ExtResource("8_v4x0c")]
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1172698575]
 
-[node name="MainUI" parent="CanvasLayer" unique_id=1748522210 node_paths=PackedStringArray("PartyController", "combatController", "selectionController") instance=ExtResource("13_0ddd3")]
+[node name="MainUI" parent="CanvasLayer" unique_id=1748522210 node_paths=PackedStringArray("PartyController", "combatController", "selectionController", "partyController") instance=ExtResource("13_0ddd3")]
 PartyController = NodePath("../../PartyController")
 combatController = NodePath("../../CombatController")
 selectionController = NodePath("../../SelectionController")
+partyController = NodePath("../../PartyController")
 
-[node name="TestLevel" parent="." unique_id=1461769932 node_paths=PackedStringArray("Camera") groups=["Level"] instance=ExtResource("15_tssog")]
-Camera = NodePath("../CameraRig")
+[node name="WorldItemContainer" type="Node" parent="." unique_id=87539355]
+
+[node name="Wrench" parent="WorldItemContainer" unique_id=982149949 instance=ExtResource("12_6eyrp")]
+z_index = 9
+position = Vector2(344, 132)
+Data = ExtResource("13_yhywr")

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-public partial class Character : CharacterBody2D, IComponentHost
+public partial class Character : CharacterBody2D, IComponentHost, ICombatant
 {
 
 	private readonly ComponentRegistry _registry = new();
@@ -23,7 +23,7 @@ public partial class Character : CharacterBody2D, IComponentHost
 	private AnimatedSprite2D _sprite;
 	private WorldItemSpawner WorldItemSpawner;
 	private IInteractable _pendingInteract;
-	
+	public event Action TurnEnded;
 	public event Action<Character> InventoryChanged;
 	public event Action<Character> EquipmentChanged;
 	public event Action<Character> StatsChanged;
@@ -110,11 +110,11 @@ public partial class Character : CharacterBody2D, IComponentHost
         var nodes = GetTree().GetNodesInGroup("Level");
         if (nodes.Count > 0)
         {
-            _level = nodes[0] as TestLevel;
+            _gridlevel = nodes[0] as GridLevel;
             LogService.Log(
-                _level != null ? LogLevel.Debug : LogLevel.Warning,
-                _level != null
-                    ? $"Resolved level node: {_level.Name}"
+                _gridlevel != null ? LogLevel.Debug : LogLevel.Warning,
+                _gridlevel != null
+                    ? $"Resolved level node: {_gridlevel.Name}"
                     : "Found node in Level group but failed to cast to TestLevel",
                 "Character");
         }
@@ -123,14 +123,13 @@ public partial class Character : CharacterBody2D, IComponentHost
             LogService.Log(LogLevel.Warning, "No nodes found in group 'Level'", "Character");
         }
 
-        if (_level != null)
+        if (_gridlevel != null)
         {
-            _gridlevel = _level.GetGridLevel();
-            _groundLayer = _level.GetGroundLayer();
+            // _baseLayer = _gridlevel.GetGroundLevel();
 
             LogService.Log(
                 LogLevel.Debug,
-                $"Resolved grid level: {_gridlevel != null}, ground layer: {_groundLayer != null}",
+                $"Resolved grid level: {_gridlevel != null}" ,
                 "Character");
         }
 
@@ -143,12 +142,6 @@ public partial class Character : CharacterBody2D, IComponentHost
         {
             LogService.Log(LogLevel.Debug, $"Resolved WorldItemSpawner: {WorldItemSpawner.Name}", "Character");
         }
-
-        _selectionComponent = GetCompOrNull<SelectionComponent>();
-        if (_selectionComponent == null)
-            LogService.Log(LogLevel.Error, "Character missing required SelectionComponent", "Character");
-        else
-            LogService.Log(LogLevel.Debug, "SelectionComponent resolved", "Character");
 
         _inventoryComponent = GetCompOrNull<InventoryComponent>();
         if (_inventoryComponent == null)
@@ -173,17 +166,6 @@ public partial class Character : CharacterBody2D, IComponentHost
             LogService.Log(LogLevel.Error, "Character missing AnimatedSprite2D at path 'CharacterSprite'", "Character");
         else
             LogService.Log(LogLevel.Debug, "CharacterSprite resolved", "Character");
-
-        var area = _selectionComponent?.GetNodeOrNull<Area2D>("SelectionArea");
-        if (area != null)
-        {
-            area.InputEvent += OnClickAreaInput;
-            LogService.Log(LogLevel.Debug, "Bound SelectionArea input event", "Character");
-        }
-        else
-        {
-            LogService.Log(LogLevel.Warning, "SelectionArea not found under SelectionComponent", "Character");
-        }
 
         if (_inventoryComponent != null)
         {
@@ -224,7 +206,24 @@ public partial class Character : CharacterBody2D, IComponentHost
             _sprite.Play("idle");
             LogService.Log(LogLevel.Debug, "Character idle animation started", "Character");
         }
+        _selectionComponent = GetCompOrNull<SelectionComponent>();
+        if (_selectionComponent == null)
+            LogService.Log(LogLevel.Error, "Character missing required SelectionComponent", "Character");
+        else
+            LogService.Log(LogLevel.Debug, "SelectionComponent resolved", "Character");
+        _selectionComponent.SetSelectionHighlightTarget(_sprite);
+        _selectionComponent.Setup();
 
+        var area = _selectionComponent?.SelectionArea;
+        if (area != null)
+        {
+            area.InputEvent += OnClickAreaInput;
+            LogService.Log(LogLevel.Debug, "Bound SelectionArea input event", "Character");
+        }
+        else
+        {
+            LogService.Log(LogLevel.Warning, "SelectionArea not found under SelectionComponent", "Character");
+        }
         ScreenSize = GetViewportRect().Size;
 
         if (_selectionComponent != null)

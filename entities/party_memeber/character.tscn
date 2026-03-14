@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cfy1njvk0p5ia" path="res://entities/party_memeber/scripts/Character.cs" id="1_toknx"]
 [ext_resource type="PackedScene" uid="uid://b88830m5wfoda" path="res://entities/control/inventory_component.tscn" id="2_6wpsb"]
+[ext_resource type="SpriteFrames" uid="uid://bkycwdu6o2owl" path="res://resources/characters/SecondRobot/assets/SpriteFrames/second_robot_main.tres" id="2_iudvs"]
 [ext_resource type="PackedScene" uid="uid://b1vtsiij7ooqk" path="res://entities/control/interacting_component.tscn" id="3_iudvs"]
 [ext_resource type="PackedScene" uid="uid://bt56dmrrvslcy" path="res://entities/control/selectable_component.tscn" id="4_uxppg"]
 [ext_resource type="PackedScene" uid="uid://o5r627o04d56" path="res://entities/control/equipment_component.tscn" id="5_toknx"]
@@ -19,20 +20,24 @@ collision_layer = 2
 script = ExtResource("1_toknx")
 
 [node name="MainCollision" type="CollisionShape2D" parent="." unique_id=2048207350]
-position = Vector2(0.5, 7.5)
+position = Vector2(0.5, 0)
 shape = SubResource("RectangleShape2D_4r5pv")
 
 [node name="CharacterSprite" type="AnimatedSprite2D" parent="." unique_id=1807412883]
+position = Vector2(0, -8)
+sprite_frames = ExtResource("2_iudvs")
+animation = &"idle"
 
 [node name="InventoryComponent" parent="." unique_id=406989677 instance=ExtResource("2_6wpsb")]
 
 [node name="InteractingComponent" parent="." unique_id=2084730116 instance=ExtResource("3_iudvs")]
+position = Vector2(0, -6)
 
 [node name="LightOccluder2D" type="LightOccluder2D" parent="." unique_id=869334866]
+position = Vector2(0, -8)
 occluder = SubResource("OccluderPolygon2D_mdl7e")
 
-[node name="Selectable" parent="." unique_id=1482423211 node_paths=PackedStringArray("HighlightTarget") instance=ExtResource("4_uxppg")]
-HighlightTarget = NodePath("../CharacterSprite")
+[node name="SelectionComponent" parent="." unique_id=1482423211 instance=ExtResource("4_uxppg")]
 
 [node name="EquipmentComponent" parent="." unique_id=495143409 instance=ExtResource("5_toknx")]
 

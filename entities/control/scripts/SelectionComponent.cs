@@ -3,38 +3,36 @@ using System;
 
 public partial class SelectionComponent : GameComponent
 {
-    [Export] public CanvasItem HighlightTarget;
-
+    [Export] public Area2D SelectionArea;
+    [Export] public CollisionShape2D SelectionCollision;
+    private AnimatedSprite2D _highlightTarget;
     public ShaderMaterial OutlineMat { get; set; }
 
     public override void _Ready()
     {
+   
+    }
+
+    public void SetSelectionHighlightTarget(AnimatedSprite2D highlightTarget)
+    {
+        _highlightTarget = highlightTarget;
+    }
+    public void Setup()
+    {
         LogService.Log(LogLevel.Info, $"SelectionComponent _Ready start: {Name}", "SelectionComponent");
 
-        if (HighlightTarget == null)
+        if (_highlightTarget == null)
         {
             LogService.Log(LogLevel.Warning, "HighlightTarget is null", "SelectionComponent");
         }
         else
         {
-            LogService.Log(LogLevel.Debug, $"Resolved HighlightTarget: {HighlightTarget.Name}", "SelectionComponent");
-        }
-
-        var area = GetNodeOrNull<Area2D>("SelectionArea");
-        var collision = GetNodeOrNull<CollisionShape2D>("SelectionArea/SelectionCollision");
-
-        if (area == null || collision == null)
-        {
-            LogService.Log(
-                LogLevel.Error,
-                $"Missing required selection nodes. areaFound={area != null}, collisionFound={collision != null}",
-                "SelectionComponent");
-            return;
+            LogService.Log(LogLevel.Debug, $"Resolved HighlightTarget: {_highlightTarget.Name}", "SelectionComponent");
         }
 
         var rect = new RectangleShape2D();
 
-        if (HighlightTarget is AnimatedSprite2D a)
+        if (_highlightTarget is AnimatedSprite2D a)
         {
             if (a.SpriteFrames == null)
             {
@@ -61,29 +59,29 @@ public partial class SelectionComponent : GameComponent
                 }
             }
         }
-        else if (HighlightTarget != null)
+        else if (_highlightTarget != null)
         {
             LogService.Log(
                 LogLevel.Debug,
-                $"HighlightTarget is not AnimatedSprite2D. type={HighlightTarget.GetType().Name}",
+                $"HighlightTarget is not AnimatedSprite2D. type={_highlightTarget.GetType().Name}",
                 "SelectionComponent");
         }
 
-        collision.Shape = rect;
-        collision.Position = Vector2.Zero;
+        SelectionCollision.Shape = rect;
+        SelectionCollision.Position = Vector2.Zero;
 
         LogService.Log(LogLevel.Debug, $"Assigned collision shape with size={rect.Size}", "SelectionComponent");
 
-        area.InputPickable = true;
-        area.CollisionLayer = 1u << 3;
-        area.CollisionMask = 0;
+        SelectionArea.InputPickable = true;
+        SelectionArea.CollisionLayer = 1u << 3;
+        SelectionArea.CollisionMask = 0;
 
         LogService.Log(
             LogLevel.Debug,
-            $"Configured SelectionArea. InputPickable={area.InputPickable}, CollisionLayer={area.CollisionLayer}, CollisionMask={area.CollisionMask}",
+            $"Configured SelectionArea. InputPickable={SelectionArea.InputPickable}, CollisionLayer={SelectionArea.CollisionLayer}, CollisionMask={SelectionArea.CollisionMask}",
             "SelectionComponent");
 
-        if (HighlightTarget is Node2D target2D)
+        if (_highlightTarget is Node2D target2D)
         {
             var rt = new RemoteTransform2D
             {
@@ -93,24 +91,23 @@ public partial class SelectionComponent : GameComponent
             };
 
             target2D.AddChild(rt);
-            rt.RemotePath = rt.GetPathTo(area);
+            rt.RemotePath = rt.GetPathTo(SelectionArea);
 
             LogService.Log(
                 LogLevel.Debug,
                 $"Attached RemoteTransform2D under {target2D.Name} targeting area path={rt.RemotePath}",
                 "SelectionComponent");
         }
-        else if (HighlightTarget != null)
+        else if (_highlightTarget != null)
         {
             LogService.Log(
                 LogLevel.Warning,
-                $"HighlightTarget does not inherit Node2D, so RemoteTransform2D was not created. type={HighlightTarget.GetType().Name}",
+                $"HighlightTarget does not inherit Node2D, so RemoteTransform2D was not created. type={_highlightTarget.GetType().Name}",
                 "SelectionComponent");
         }
 
         LogService.Log(LogLevel.Info, $"SelectionComponent _Ready complete: {Name}", "SelectionComponent");
     }
-
     public void SetSelected(bool selected)
     {
         if (OutlineMat == null)

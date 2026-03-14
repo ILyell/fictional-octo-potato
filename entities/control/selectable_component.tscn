@@ -3,8 +3,10 @@
 [ext_resource type="Script" uid="uid://dl80vw2npwtaj" path="res://entities/control/scripts/SelectionComponent.cs" id="1_yyljo"]
 [ext_resource type="Script" uid="uid://c5hae8va3o0n1" path="res://entities/party_memeber/scripts/SelectionArea.cs" id="2_e27jo"]
 
-[node name="SelectableComponent" type="Node" unique_id=1482423211]
+[node name="SelectableComponent" type="Node" unique_id=1482423211 node_paths=PackedStringArray("SelectionArea", "SelectionCollision")]
 script = ExtResource("1_yyljo")
+SelectionArea = NodePath("SelectionArea")
+SelectionCollision = NodePath("SelectionArea/SelectionCollision")
 
 [node name="SelectionArea" type="Area2D" parent="." unique_id=1046919166]
 collision_layer = 8

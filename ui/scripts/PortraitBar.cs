@@ -1,10 +1,11 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 
 public partial class PortraitBar : Control
 {
-    private PartyManagmentUi _party_ui;
-
+    public event Action<PartySlot> EventOnPartySlotPressed;
+    public event Action<PartySlot, DragContext> EventOnItemDroppedOnPortrait;
     [Export] public VBoxContainer PortraitContainer;
 
     private Dictionary<PartySlot, PartySelector> _portraits = new();
@@ -12,13 +13,6 @@ public partial class PortraitBar : Control
 
     public override void _Ready()
     {
-        _party_ui = GetParent<PartyManagmentUi>();
-        if (_party_ui == null)
-        {
-            GD.PrintErr("Party UI not found in PortraitBar");
-            return;
-        }
-
         var children = PortraitContainer.GetChildren();
 
         int i = 0;
@@ -47,7 +41,7 @@ public partial class PortraitBar : Control
     private void OnItemDroppedOnPortrait(PartySlot slot, DragContext drag)
     {
         drag.SourceType = DragSourceType.Character;
-        _party_ui.TryDropOnPartyMember(slot, drag);
+        EventOnItemDroppedOnPortrait?.Invoke(slot, drag);
     }
     public void SetButtonPortrait(Texture2D texture, PartySlot slot)
     {
@@ -63,6 +57,6 @@ public partial class PortraitBar : Control
     }
     public void SetActivePartyMember(PartySlot slot)
     {
-        _party_ui.SetActivePartyMember(slot);
+        EventOnPartySlotPressed?.Invoke(slot);
     }
 }

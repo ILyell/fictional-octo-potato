@@ -5,7 +5,6 @@ public partial class InventoryBackground : Control
 {
     public event Action<DragContext, ItemDestination> EventTryMoveItem;
     // public event Action<
-    [Export] public InventoryUi Ui;
     [Export] public Vector2 SlotPx = new Vector2(48, 48);
     [Export] public int PaddingPx = 4;
     [Export] public int Columns = 10;

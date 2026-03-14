@@ -15,7 +15,6 @@ public partial class EquipmentUi : NinePatchRect
     [Export] public InventorySlot RingSlot1;
     [Export] public InventorySlot RingSlot2;
     [Export] public InventorySlot RingSlot3;
-	[Export] public PartyManagmentUi _partyUi;
     private readonly Dictionary<EquipmentSlot, InventorySlot> _slots = new();
     private Character _activeCharacter;
 

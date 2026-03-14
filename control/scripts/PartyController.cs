@@ -13,31 +13,28 @@ public enum PartySlot
 
 public partial class PartyController : Node
 {
-    [Export] public Vector2 snap = new Vector2(32, 32);
     [Export] public Player Player;
     [Export] public Party PartyData;
+    [Export] public SelectionController selectionController;
 
-    private SelectionController _selectionController;
-    private readonly Array<Character> _activeCharacters = new();
-
-    public Array<Character> GetActiveCharacters() => _activeCharacters;
-
-    public event Action<Array<Character>> PartyNodesChangedEventHandler;
+	private Dictionary<PartySlot, Character> _party = new();
+    public Dictionary<PartySlot, Character> GetActiveCharacters() => _party;
+    public event Action<Dictionary<PartySlot, Character>> PartyNodesChangedEventHandler;
 
     public void RebuildPartyNodes()
     {
         LogService.Log(LogLevel.Info, "RebuildPartyNodes start", "PartyController");
 
-        foreach (var c in _activeCharacters)
+        foreach (var c in _party)
         {
-            if (c == null) continue;
+            if (c.Value == null) continue;
 
-            LogService.Log(LogLevel.Debug, $"Despawning existing character node: {c.Name}", "PartyController");
-            c.Clicked -= OnCharacterClicked;
-            c.QueueFree();
+            LogService.Log(LogLevel.Debug, $"Despawning existing character node: {c.Value.Name}", "PartyController");
+            c.Value.Clicked -= OnCharacterClicked;
+            c.Value.QueueFree();
         }
 
-        _activeCharacters.Clear();
+        _party.Clear();
         LogService.Log(LogLevel.Debug, "Cleared active character list", "PartyController");
 
         if (PartyData == null)
@@ -54,7 +51,7 @@ public partial class PartyController : Node
 
         int spawnedCount = 0;
         int skippedCount = 0;
-
+        int slotIndex = 0;
         foreach (var member in PartyData.PartyMembers)
         {
             if (member == null)
@@ -86,10 +83,20 @@ public partial class PartyController : Node
                 X = 250,
                 Y = 200
             };
+            _party[(PartySlot)slotIndex] = null;
 
-            AddChild(character);
-            _activeCharacters.Add(character);
-            spawnedCount++;
+            if (character == null)
+                continue;
+
+            if (character.GetParent() != this)
+            {
+
+                AddChild(character);
+                _party[(PartySlot)slotIndex] = character;
+                spawnedCount++;
+            }
+
+            slotIndex += 1;
 
             LogService.Log(
                 LogLevel.Info,
@@ -99,10 +106,10 @@ public partial class PartyController : Node
 
         LogService.Log(
             LogLevel.Info,
-            $"RebuildPartyNodes complete. spawned={spawnedCount}, skipped={skippedCount}, active={_activeCharacters.Count}",
+            $"RebuildPartyNodes complete. spawned={spawnedCount}, skipped={skippedCount}, active={_party.Count}",
             "PartyController");
 
-        PartyNodesChangedEventHandler?.Invoke(_activeCharacters);
+        PartyNodesChangedEventHandler?.Invoke(_party);
         LogService.Log(LogLevel.Debug, "PartyNodesChangedEventHandler invoked", "PartyController");
     }
 
@@ -128,16 +135,6 @@ public partial class PartyController : Node
             LogService.Log(LogLevel.Debug, "Resolved PartyData export", "PartyController");
         }
 
-        _selectionController = GetNodeOrNull<SelectionController>("/root/world/SelectionController");
-        if (_selectionController == null)
-        {
-            LogService.Log(LogLevel.Warning, "SelectionController not found at /root/world/SelectionController", "PartyController");
-        }
-        else
-        {
-            LogService.Log(LogLevel.Debug, $"Resolved SelectionController: {_selectionController.Name}", "PartyController");
-        }
-
         RebuildPartyNodes();
 
         LogService.Log(LogLevel.Info, $"PartyController _Ready complete: {Name}", "PartyController");
@@ -151,7 +148,7 @@ public partial class PartyController : Node
             return;
         }
 
-        if (_selectionController == null)
+        if (selectionController == null)
         {
             LogService.Log(LogLevel.Warning, $"Character click ignored because SelectionController is null: {character.Name}", "PartyController");
             return;
@@ -164,12 +161,12 @@ public partial class PartyController : Node
             $"Character clicked: {character.Name}, additive={additive}",
             "PartyController");
 
-        _selectionController.Select(character, additive);
+        selectionController.Select(character, additive);
     }
 
     public void MoveSelected(Vector2 worldPos)
     {
-        if (_selectionController == null)
+        if (selectionController == null)
         {
             LogService.Log(LogLevel.Warning, $"MoveSelected ignored because SelectionController is null. target={worldPos}", "PartyController");
             return;
@@ -177,7 +174,7 @@ public partial class PartyController : Node
 
         int moved = 0;
 
-        foreach (var node in _selectionController.Selected)
+        foreach (var node in selectionController.Selected)
         {
             if (node is Character character)
             {
@@ -199,35 +196,35 @@ public partial class PartyController : Node
 
     public void StartCombat()
     {
-        LogService.Log(LogLevel.Info, $"StartCombat called. activeCharacters={_activeCharacters.Count}", "PartyController");
+        LogService.Log(LogLevel.Info, $"StartCombat called. activeCharacters={_party.Count}", "PartyController");
 
-        foreach (var character in _activeCharacters)
+        foreach (var character in _party)
         {
-            if (character == null)
+            if (character.Value == null)
             {
                 LogService.Log(LogLevel.Warning, "Encountered null active character while starting combat", "PartyController");
                 continue;
             }
 
-            character.CombatState = true;
-            LogService.Log(LogLevel.Debug, $"Set CombatState=true for {character.Name}", "PartyController");
+            character.Value.InitiateCombat();
+            LogService.Log(LogLevel.Debug, $"Set CombatState=true for {character.Value.Name}", "PartyController");
         }
     }
 
     public void EndCombat()
     {
-        LogService.Log(LogLevel.Info, $"EndCombat called. activeCharacters={_activeCharacters.Count}", "PartyController");
+        LogService.Log(LogLevel.Info, $"EndCombat called. activeCharacters={_party.Count}", "PartyController");
 
-        foreach (var character in _activeCharacters)
+        foreach (var character in _party)
         {
-            if (character == null)
+            if (character.Value == null)
             {
                 LogService.Log(LogLevel.Warning, "Encountered null active character while ending combat", "PartyController");
                 continue;
             }
 
-            character.CombatState = false;
-            LogService.Log(LogLevel.Debug, $"Set CombatState=false for {character.Name}", "PartyController");
+            character.Value.EndCombat();
+            LogService.Log(LogLevel.Debug, $"Set CombatState=false for {character.Value.Name}", "PartyController");
         }
     }
 
@@ -239,13 +236,13 @@ public partial class PartyController : Node
             return;
         }
 
-        if (_selectionController == null)
+        if (selectionController == null)
         {
             LogService.Log(LogLevel.Warning, "InteractSelected ignored because SelectionController is null", "PartyController");
             return;
         }
 
-        var actor = PickActor(_selectionController);
+        var actor = PickActor(selectionController);
         if (actor == null)
         {
             LogService.Log(LogLevel.Warning, "InteractSelected could not find an actor in current selection", "PartyController");
@@ -355,20 +352,21 @@ public partial class PartyController : Node
             $"TryMoveItemToCharacter item={item.Item?.Name}, sourceCharacter={context.SourceCharacter?.Name}, destinationCharacter={destinationCharacter.Name}",
             "PartyController");
 
-        var dCharacter = _activeCharacters.FirstOrDefault(c => c == destinationCharacter);
+        var destiniatonPartyMemeber = _party.FirstOrDefault(c => c.Value == destinationCharacter);
+        var dCharacter = destiniatonPartyMemeber.Value;
         if (dCharacter == null)
         {
             LogService.Log(LogLevel.Warning, $"Destination character is not in active party: {destinationCharacter.Name}", "PartyController");
             return false;
         }
 
-        var sourceCharacter = _activeCharacters.FirstOrDefault(c => c == context.SourceCharacter);
-        if (sourceCharacter == null)
+        var sourcePartyMember = _party.FirstOrDefault(c => c.Value == context.SourceCharacter);
+        if (sourcePartyMember.Value == null)
         {
             LogService.Log(LogLevel.Warning, $"Source character is not in active party: {context.SourceCharacter?.Name}", "PartyController");
             return false;
         }
-
+        var sourceCharacter = sourcePartyMember.Value;
         var itemCopy = sourceCharacter.RemoveFromInventory(item);
         if (itemCopy == null)
         {
@@ -411,12 +409,12 @@ public partial class PartyController : Node
     {
         LogService.Log(LogLevel.Info, $"PartyController _ExitTree start: {Name}", "PartyController");
 
-        foreach (var ch in _activeCharacters)
+        foreach (var ch in _party)
         {
-            if (ch == null) continue;
+            if (ch.Value == null) continue;
 
-            ch.Clicked -= OnCharacterClicked;
-            LogService.Log(LogLevel.Debug, $"Detached Clicked handler from {ch.Name}", "PartyController");
+            ch.Value.Clicked -= OnCharacterClicked;
+            LogService.Log(LogLevel.Debug, $"Detached Clicked handler from {ch.Value.Name}", "PartyController");
         }
 
         LogService.Log(LogLevel.Info, $"PartyController _ExitTree complete: {Name}", "PartyController");

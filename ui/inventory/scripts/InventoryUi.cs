@@ -11,7 +11,6 @@ public partial class InventoryUi : Control
     [Export] public DragPreviewLayer DragPreviewLayer;
     [Export] public Control ItemLayer;
     [Export] public PackedScene InventoryItemScene;
-    [Export] public PartyManagmentUi PartyUi;
     [Export] public Vector2I SlotPx = new Vector2I(38, 38);
     [Export] public int PaddingPx = 8;
     private InventoryItem _draggedItem;
