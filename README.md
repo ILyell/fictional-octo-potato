@@ -10,4 +10,4 @@ All other pieces, such as items, players, enemies and interactables are handled 
 
 An example of this is how stats are updated and calculated. When an item is equiped in a certain slot, that item is first removed from the general invetory, added to the equiped item slot, and then an event is fired to a stats component on the entity, in this case the player, that calculates the current set of stats, and then fires an event to update the UI.
 
-It is designed as a gridbased isometric game, with verticality. It creates a grid for each level in the map, and uses an AStar system to navigate between the levels. Objects such as stairs, are given a script type that allows them to function as path ways between each grid level, while floors and walls act as expected on each level.
+The map is designed as a gridbased isometric game, with verticality. It creates a grid for each level in the map, and uses an AStar system to navigate between the levels. Objects such as stairs, are given a script type that allows them to function as path ways between each grid level, while floors and walls act as expected on each level.
